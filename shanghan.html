@@ -1002,7 +1002,7 @@ function renderRail() {
     for (const f of DB.formulas) {
       for (const h of f.ingredients) herbCounts.set(h.name, (herbCounts.get(h.name) || 0) + 1);
     }
-    const topHerbs = [...herbCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const topHerbs = [...herbCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
     const isHerbsOpen = ui.herbsExpanded || Boolean(ui.herbFilter);
     html += `<div class="rail-section-label collapsible" id="toggleHerbsBtn">
       <span>按核心药味筛选</span>
