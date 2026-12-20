@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f3ec" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" href="https://debugging.oss-cn-hangzhou.aliyuncs.com/debugIcon.jpg" />
+  <link rel="apple-touch-icon" href="https://debugging.oss-cn-hangzhou.aliyuncs.com/debugIcon.jpg" />
+  <title>伤寒论 · 研读台</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --bg-elev: #fcfaf5;
+      --bg-subtle: #eee9de;
+      --bg-hover: #f0ebe0;
+      --border: #e4ddd0;
+      --border-strong: #d5cbb8;
+      --ink: #1e1c18;
+      --ink-2: #4a453c;
+      --ink-3: #7c7568;
+      --cinnabar: #b23a2c;
+      --cinnabar-soft: rgba(178, 58, 44, 0.09);
+      --cinnabar-border: rgba(178, 58, 44, 0.28);
+      --jade: #2b5f52;
+      --jade-soft: rgba(43, 95, 82, 0.09);
+      --jade-border: rgba(43, 95, 82, 0.28);
+      --amber: #9e671c;
+      --amber-soft: rgba(158, 103, 28, 0.1);
+      --shadow-sm: 0 1px 2px rgba(30, 28, 24, 0.04);
+      --shadow-md: 0 10px 30px rgba(30, 28, 24, 0.08);
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --radius: 12px;
+      --topbar-h: 58px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131416;
+      --bg-elev: #1a1c1f;
+      --bg-subtle: #22252a;
+      --bg-hover: #262a30;
+      --border: #2a2e35;
+      --border-strong: #3a404a;
+      --ink: #ece8df;
+      --ink-2: #b9b3a7;
+      --ink-3: #837e74;
+      --cinnabar: #e06b5d;
+      --cinnabar-soft: rgba(224, 107, 93, 0.13);
+      --cinnabar-border: rgba(224, 107, 93, 0.35);
+      --jade: #6eb8a3;
+      --jade-soft: rgba(110, 184, 163, 0.13);
+      --jade-border: rgba(110, 184, 163, 0.34);
+      --amber: #dfb063;
+      --amber-soft: rgba(223, 176, 99, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--sans); font-size: 14px; line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+    /* App Shell */
+    .app {
+      display: grid;
+      grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+      height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 20px;
+      background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; user-select: none; flex-shrink: 0;
+    }
+    .seal {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--cinnabar); color: #fffaf5;
+      font-family: var(--serif); font-weight: 700; font-size: 16px;
+      display: grid; place-items: center;
+      box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.22);
+    }
+    .brand-title {
+      font-family: var(--serif); font-weight: 700; font-size: 17px;
+      letter-spacing: 0.04em; color: var(--ink);
+    }
+    .brand-sub {
+      font-size: 11px; color: var(--ink-3); margin-left: 2px;
+      display: inline-block; padding: 1px 6px; border-radius: 99px;
+      background: var(--bg-subtle); font-family: var(--sans); font-weight: 500;
+    }
+
+    /* Perspective Switcher */
+    .view-tabs {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      padding: 3px; border-radius: 10px;
+    }
+    .view-tab {
+      border: 0; background: transparent; color: var(--ink-2);
+      padding: 5px 13px; border-radius: 7px; font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+    .view-tab:hover { color: var(--ink); }
+    .view-tab.active {
+      background: var(--bg-elev); color: var(--ink); font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    .view-tab.active[data-view="clauses"] .tab-dot { background: var(--cinnabar); }
+    .view-tab.active[data-view="formulas"] .tab-dot { background: var(--jade); }
+    .view-tab.active[data-view="refs"] .tab-dot { background: var(--amber); }
+    .tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .tab-cnt { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+    /* Global Search Trigger */
+    .search-box {
+      position: relative; flex: 1; max-width: 380px; margin-left: auto;
+    }
+    .search-input {
+      width: 100%; height: 34px; padding: 0 58px 0 34px;
+      border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--ink); font-size: 13px;
+      outline: none; transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus { border-color: var(--cinnabar); background: var(--bg-elev); }
+    .search-ico {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: var(--ink-3); pointer-events: none; width: 14px; height: 14px;
+    }
+    .search-kbd {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      font-size: 11px; color: var(--ink-3); background: var(--bg-subtle);
+      border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+      font-family: var(--mono); pointer-events: none;
+    }
+
+    /* Quick Search Dropdown */
+    .search-pop {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      min-width: 360px; max-height: 440px; overflow: auto;
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: 12px; box-shadow: var(--shadow-md);
+      z-index: 80; display: none; padding: 6px;
+    }
+    .search-pop.open { display: block; }
+    .sp-group { font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 8px 10px 4px; letter-spacing: 0.04em; }
+    .sp-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .sp-item:hover { background: var(--bg-hover); }
+    .sp-badge {
+      font-size: 11px; padding: 1px 6px; border-radius: 5px; flex-shrink: 0; margin-top: 2px;
+    }
+    .sp-badge.c { background: var(--cinnabar-soft); color: var(--cinnabar); }
+    .sp-badge.f { background: var(--jade-soft); color: var(--jade); }
+    .sp-badge.r { background: var(--amber-soft); color: var(--amber); }
+    .sp-text { min-width: 0; flex: 1; }
+    .sp-title { font-size: 13px; color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sp-sub { font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Topbar Right Controls */
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-btn {
+      height: 34px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--ink-2);
+      font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--ink); background: var(--bg-hover); }
+    .icon-btn.back-btn { border-color: var(--cinnabar-border); color: var(--cinnabar); background: var(--cinnabar-soft); font-weight: 500; }
+    .mobile-menu-btn { display: none; }
+
+    /* 3-Pane Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 224px minmax(340px, 43%) minmax(0, 1fr);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Pane 1: Left Navigation Rail */
+    .rail {
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .rail-scroll { flex: 1; overflow-y: auto; padding: 14px 10px 24px; }
+    .rail-section-label {
+      font-size: 11px; font-weight: 600; color: var(--ink-3);
+      letter-spacing: 0.06em; padding: 10px 10px 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .rail-item {
+      width: 100%; border: 0; background: transparent;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; margin-bottom: 2px;
+      color: var(--ink-2); font-size: 13px; text-align: left; cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+    .rail-item:hover { background: var(--bg-hover); color: var(--ink); }
+    .rail-item.active {
+      background: var(--bg-elev); color: var(--ink); font-weight: 600;
+      box-shadow: var(--shadow-sm), inset 2.5px 0 0 var(--cinnabar);
+    }
+    .rail-item.active.jade { box-shadow: var(--shadow-sm), inset 2.5px 0 0 var(--jade); }
+    .rail-item.active.amber { box-shadow: var(--shadow-sm), inset 2.5px 0 0 var(--amber); }
+    .rail-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rail-cnt {
+      font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+      background: var(--bg-subtle); padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
+    }
+
+    /* Pane 2: Center List / Classical Reading Stream */
+    .list-pane {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .list-toolbar {
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; background: var(--bg-elev);
+    }
+    .list-heading {
+      font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: baseline; gap: 8px;
+    }
+    .list-heading small { font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--ink-3); }
+    .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink-2);
+      padding: 3px 9px; border-radius: 99px; font-size: 11.5px; cursor: pointer;
+      transition: all 0.14s;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill.active { background: var(--cinnabar-soft); border-color: var(--cinnabar-border); color: var(--cinnabar); font-weight: 600; }
+    .pill.active.jade { background: var(--jade-soft); border-color: var(--jade-border); color: var(--jade); }
+
+    .herb-filter-banner {
+      padding: 8px 18px; background: var(--jade-soft); border-bottom: 1px solid var(--jade-border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--jade);
+    }
+    .herb-filter-banner button {
+      border: 0; background: transparent; color: var(--jade); cursor: pointer; font-weight: 600; font-size: 12px;
+    }
+
+    .list-scroll { flex: 1; overflow-y: auto; padding: 10px 14px 48px; }
+
+    /* Group Divider in Clause Stream */
+    .stream-group {
+      display: flex; align-items: center; gap: 10px;
+      margin: 18px 4px 8px; font-size: 12px; font-weight: 600; color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+    .stream-group:first-child { margin-top: 4px; }
+    .stream-group::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    /* Clause Card (Scholarly Editorial Item) */
+    .clause-item {
+      position: relative;
+      padding: 13px 15px 12px; margin-bottom: 6px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .clause-item:hover { background: var(--bg); border-color: var(--border); }
+    .clause-item.active {
+      background: var(--bg); border-color: var(--cinnabar-border);
+      box-shadow: var(--shadow-sm), inset 3px 0 0 var(--cinnabar);
+    }
+    .clause-item.summary { background: color-mix(in srgb, var(--amber-soft) 45%, transparent); }
+    .clause-item.summary.active { border-color: var(--cinnabar-border); }
+    .clause-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 5px;
+    }
+    .clause-num {
+      font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+      font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .clause-flags { display: flex; align-items: center; gap: 5px; }
+    .mini-tag {
+      font-size: 10.5px; padding: 1px 6px; border-radius: 5px;
+      background: var(--bg-subtle); color: var(--ink-3);
+    }
+    .mini-tag.tbl { background: var(--amber-soft); color: var(--amber); }
+    .mini-tag.sum { background: var(--cinnabar-soft); color: var(--cinnabar); font-weight: 600; }
+    .clause-text {
+      font-family: var(--serif); font-size: 15.5px; line-height: 1.72;
+      color: var(--ink); letter-spacing: 0.01em;
+    }
+    .clause-formulas {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+    }
+    .f-chip {
+      font-size: 11.5px; padding: 2px 8px; border-radius: 6px;
+      background: var(--jade-soft); color: var(--jade); border: 1px solid transparent;
+      font-weight: 500; transition: all 0.14s;
+    }
+    .f-chip:hover { border-color: var(--jade-border); }
+
+    /* Formula Card (Apothecary Index Item) */
+    .formula-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .formula-card {
+      padding: 14px 15px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--bg);
+      cursor: pointer; transition: all 0.16s ease;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .formula-card:hover { border-color: var(--jade-border); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .formula-card.active {
+      border-color: var(--jade); background: var(--bg-elev);
+      box-shadow: 0 0 0 2px var(--jade-soft), var(--shadow-sm);
+    }
+    .fc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .fc-name { font-family: var(--serif); font-size: 16.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .fc-cat { font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: var(--bg-subtle); color: var(--ink-3); flex-shrink: 0; }
+    .fc-herbs {
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .fc-herb {
+      font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      background: var(--bg-elev); border: 1px solid var(--border); color: var(--ink-2);
+    }
+    .fc-foot {
+      margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--ink-3);
+    }
+    .fc-link-cnt { color: var(--cinnabar); font-weight: 500; }
+
+    /* Pane 3: Right Reading & Study Desk */
+    .desk {
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      overflow: hidden; position: relative;
+    }
+    .desk-scroll { flex: 1; overflow-y: auto; padding: 28px clamp(20px, 3.2vw, 44px) 72px; }
+    .desk-inner { max-width: 760px; margin: 0 auto; }
+
+    .desk-header {
+      padding-bottom: 18px; margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .desk-crumb {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .crumb-path {
+      font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px;
+    }
+    .crumb-pill {
+      padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    }
+    .crumb-pill.clause { background: var(--cinnabar-soft); color: var(--cinnabar); }
+    .crumb-pill.formula { background: var(--jade-soft); color: var(--jade); }
+    .crumb-pill.ref { background: var(--amber-soft); color: var(--amber); }
+
+    .desk-nav { display: flex; align-items: center; gap: 6px; }
+    .nav-step {
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--ink-2);
+      padding: 4px 9px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    }
+    .nav-step:hover:not(:disabled) { border-color: var(--border-strong); color: var(--ink); }
+    .nav-step:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .desk-classical {
+      font-family: var(--serif); font-size: clamp(19px, 2.1vw, 23px);
+      line-height: 1.72; font-weight: 700; color: var(--ink);
+      margin: 0 0 14px; letter-spacing: 0.015em;
+    }
+    .desk-formula-title {
+      font-family: var(--serif); font-size: clamp(24px, 2.6vw, 30px);
+      font-weight: 700; color: var(--ink); margin: 0 0 8px;
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    }
+    .desk-alias { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--ink-3); }
+
+    .desk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Section Headers inside Desk */
+    .sec-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--ink-3); margin: 24px 0 12px;
+    }
+    .sec-title span { display: inline-flex; align-items: center; gap: 7px; }
+    .sec-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--cinnabar); }
+    .sec-bar.jade { background: var(--jade); }
+    .sec-bar.amber { background: var(--amber); }
+
+    /* Cross-View Bridge Cards */
+    .bridge-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px; margin-bottom: 8px;
+    }
+    .bridge-formula {
+      background: var(--bg-elev); border: 1px solid var(--jade-border);
+      border-radius: var(--radius); padding: 13px 15px;
+      cursor: pointer; transition: all 0.16s ease;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .bridge-formula:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); background: color-mix(in srgb, var(--jade-soft) 50%, var(--bg-elev)); }
+    .bf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bf-name { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--jade); }
+    .bf-go { font-size: 11.5px; color: var(--jade); font-weight: 600; white-space: nowrap; }
+    .bf-herbs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .bf-herb {
+      font-size: 11.5px; padding: 2px 7px; border-radius: 5px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink-2);
+    }
+    .bf-herb em { font-style: normal; color: var(--ink-3); margin-left: 3px; font-size: 11px; }
+
+    /* Linked Clauses List in Formula View */
+    .bridge-clauses { display: flex; flex-direction: column; gap: 8px; }
+    .bridge-clause {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-left: 3px solid var(--cinnabar);
+      border-radius: 10px; padding: 12px 15px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .bridge-clause:hover { border-color: var(--cinnabar-border); border-left-color: var(--cinnabar); box-shadow: var(--shadow-sm); }
+    .bc-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--ink-3); margin-bottom: 5px;
+    }
+    .bc-go { color: var(--cinnabar); font-weight: 600; }
+    .bc-text { font-family: var(--serif); font-size: 15px; line-height: 1.65; color: var(--ink); }
+
+    /* Prescription Apothecary Grid in Formula View */
+    .rx-box {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+    }
+    .rx-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 9px;
+    }
+    .rx-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 11px; cursor: pointer; transition: all 0.14s;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .rx-item:hover { border-color: var(--jade-border); background: var(--jade-soft); }
+    .rx-herb { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .rx-dose { font-size: 12px; color: var(--jade); }
+    .rx-tip { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+
+    /* Rich Study Notes Typography */
+    .notes-article {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px;
+    }
+    .notes-article p { margin: 0 0 12px; color: var(--ink-2); line-height: 1.82; font-size: 14.5px; }
+    .notes-article p:last-child { margin-bottom: 0; }
+    .notes-article strong { color: var(--ink); font-weight: 650; }
+    .notes-article h3, .notes-article h4, .notes-article h5 {
+      font-family: var(--serif); color: var(--ink); margin: 18px 0 8px; line-height: 1.4;
+    }
+    .notes-article h3 { font-size: 16.5px; }
+    .notes-article h4 { font-size: 15px; color: var(--cinnabar); }
+    .notes-article h5 { font-size: 14px; color: var(--jade); }
+    .notes-article > :first-child { margin-top: 0; }
+    .notes-article ul { margin: 8px 0 14px; padding-left: 20px; color: var(--ink-2); }
+    .notes-article li { margin-bottom: 6px; line-height: 1.75; }
+    .notes-article blockquote {
+      margin: 12px 0; padding: 10px 14px;
+      border-left: 3px solid var(--cinnabar);
+      background: var(--cinnabar-soft); border-radius: 0 8px 8px 0;
+      color: var(--ink); font-size: 14px; line-height: 1.72;
+    }
+    .notes-article hr {
+      border: 0; height: 1px; background: var(--border); margin: 18px 0;
+    }
+
+    /* Pathogenesis Flow Block */
+    .flow-block {
+      margin: 12px 0; padding: 13px 16px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13.5px; line-height: 1.8;
+      color: var(--ink); white-space: pre-wrap; overflow-x: auto;
+      font-family: var(--sans);
+    }
+    .flow-steps {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .flow-step {
+      padding: 4px 10px; border-radius: 7px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      font-size: 13px; color: var(--ink);
+    }
+    .flow-arrow { color: var(--cinnabar); font-weight: 700; font-size: 13px; }
+
+    /* Comparison Tables */
+    .tbl-card {
+      margin: 14px 0; overflow-x: auto;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg);
+    }
+    .tbl-card table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 360px; }
+    .tbl-card th {
+      background: var(--bg-subtle); color: var(--ink);
+      font-weight: 650; text-align: left; padding: 9px 12px;
+      border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+    }
+    .tbl-card td {
+      padding: 9px 12px; border-bottom: 1px solid var(--border);
+      color: var(--ink-2); vertical-align: top; line-height: 1.65;
+    }
+    .tbl-card tr:last-child td { border-bottom: 0; }
+    .tbl-card tbody tr:hover td { background: var(--bg-hover); }
+
+    .clause-text strong, .desk-classical strong, .bc-text strong {
+      color: var(--cinnabar);
+      font-weight: 750;
+      background: var(--cinnabar-soft);
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+    .notes-article code, .clause-text code, .desk-classical code {
+      font-family: var(--mono); font-size: 0.9em;
+      background: var(--bg-subtle); color: var(--ink);
+      padding: 1px 5px; border-radius: 4px;
+    }
+    .notes-article del, .clause-text del, .desk-classical del {
+      color: var(--ink-3); text-decoration: line-through;
+    }
+    .notes-article mark, .clause-text mark, .desk-classical mark {
+      background: var(--amber-soft); color: var(--ink);
+      padding: 0 3px; border-radius: 3px;
+    }
+
+    /* Inline Clickable Formula Term */
+    .inline-formula {
+      color: var(--jade); font-weight: 600; cursor: pointer;
+      border-bottom: 1px dashed var(--jade-border);
+      padding: 0 1px; transition: background 0.14s;
+    }
+    .inline-formula:hover { background: var(--jade-soft); border-radius: 3px; }
+
+    /* Sub-notes & Variations */
+    .sub-card {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .sub-title { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+
+    .ref-img {
+      max-width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      margin-top: 12px; display: block;
+    }
+
+    .empty-state {
+      text-align: center; padding: 48px 20px; color: var(--ink-3); font-size: 13.5px;
+    }
+
+    /* Mobile Drawer / Responsive */
+    .mobile-close-desk { display: none; }
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 200px minmax(290px, 44%) minmax(0, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .brand-sub { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .workspace { grid-template-columns: 1fr; }
+      .rail {
+        position: fixed; left: 0; top: var(--topbar-h); bottom: 0; width: 260px;
+        z-index: 60; transform: translateX(-100%); transition: transform 0.2s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .rail.mobile-open { transform: translateX(0); }
+      .desk {
+        position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 50;
+        transform: translateX(100%); transition: transform 0.22s ease;
+      }
+      .desk.mobile-open { transform: translateX(0); }
+      .mobile-close-desk { display: inline-flex; }
+      .search-box { max-width: 180px; }
+      .search-kbd { display: none; }
+      .search-pop { position: fixed; left: 12px; right: 12px; min-width: 0; top: calc(var(--topbar-h) + 6px); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" title="目录">目录</button>
+    <div class="brand" id="brandHome">
+      <div class="seal">伤</div>
+      <div class="brand-title">伤寒论<span class="brand-sub">经方研读台</span></div>
+    </div>
+
+    <nav class="view-tabs" role="tablist" aria-label="视角切换">
+      <button class="view-tab active" data-view="clauses" role="tab">
+        <span class="tab-dot"></span>条辨视角 <span class="tab-cnt" id="cntClauses">—</span>
+      </button>
+      <button class="view-tab" data-view="formulas" role="tab">
+        <span class="tab-dot"></span>汤方视角 <span class="tab-cnt" id="cntFormulas">—</span>
+      </button>
+      <button class="view-tab" data-view="refs" role="tab">
+        <span class="tab-dot"></span>速查附录 <span class="tab-cnt" id="cntRefs">—</span>
+      </button>
+    </nav>
+
+    <div class="search-box">
+      <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input id="globalSearch" class="search-input" type="search" autocomplete="off" placeholder="搜条文、汤方、药味、症状…" />
+      <span class="search-kbd">⌘K</span>
+      <div class="search-pop" id="searchPop"></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn back-btn" id="backJumpBtn" style="display:none;">← 返回</button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">夜读</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Pane 1: Left Navigation -->
+    <aside class="rail" id="rail">
+      <div class="rail-scroll" id="railContent"></div>
+    </aside>
+
+    <!-- Pane 2: Center Stream / Catalog -->
+    <section class="list-pane" id="listPane">
+      <div class="list-toolbar" id="listToolbar"></div>
+      <div id="extraBanner"></div>
+      <div class="list-scroll" id="listScroll"></div>
+    </section>
+
+    <!-- Pane 3: Right Study Desk -->
+    <main class="desk" id="desk">
+      <div class="desk-scroll" id="deskScroll">
+        <div class="desk-inner" id="deskInner">
+          <div class="empty-state">正在载入《伤寒论》学习笔记…</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const STORAGE_THEME = 'shanghan_theme_v3';
+
+let DB = null;
+let clauseMap = new Map();
+let formulaMap = new Map();
+let formulaByName = new Map();
+let refMap = new Map();
+
+const ui = {
+  view: 'clauses',            // 'clauses' | 'formulas' | 'refs'
+  chapterKey: 'ALL',
+  formulaCat: 'ALL',
+  refCat: 'ALL',
+  clauseFilter: 'all',        // 'all' | 'linked'
+  formulaFilter: 'all',       // 'all' | 'linked'
+  herbFilter: '',             // e.g. '桂枝'
+  selectedClauseId: null,
+  selectedFormulaId: null,
+  selectedRefId: null,
+  jumpStack: [],              // { view, id, label }
+};
+
+/* Theme */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '宣纸' : '夜读';
+  localStorage.setItem(STORAGE_THEME, theme);
+}
+applyTheme(localStorage.getItem(STORAGE_THEME) || 'light');
+
+/* HTML Escape & Rich Inline Formatting */
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatInline(text, opts = {}) {
+  let html = esc(text);
+  // Inline code `...`
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Bold **...** or __...__
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  // Italic *...*
+  html = html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+  // Strikethrough ~~...~~
+  html = html.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  // Highlight ==...==
+  html = html.replace(/==([^=]+)==/g, '<mark>$1</mark>');
+  // Clickable formula mentions inside 「...」
+  if (opts.linkFormulas !== false) {
+    html = html.replace(/「([^「」]{2,20})」/g, (full, inner) => {
+      const clean = inner.replace(/方$/, '').replace(/朮/g, '术');
+      const f = formulaByName.get(clean);
+      if (f) {
+        return `「<span class="inline-formula" data-jump-formula="${f.id}" title="查看 ${esc(f.name)} 汤方视角">${esc(inner)}</span>」`;
+      }
+      return full;
+    });
+  }
+  return html;
+}
+
+function stripMd(text) {
+  return String(text || '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/~~([^~]+)~~/g, '$1')
+    .replace(/==([^=]+)==/g, '$1')
+    .replace(/`([^`]+)`/g, '$1');
+}
+
+/* Render Structured Note Blocks */
+function renderBlocks(blocks) {
+  if (!blocks || !blocks.length) return '<p style="color:var(--ink-3)">暂无附加笔记。</p>';
+  let out = '';
+  for (const b of blocks) {
+    if (b.type === 'heading') {
+      const tag = b.level <= 2 ? 'h3' : b.level === 3 ? 'h4' : 'h5';
+      out += `<${tag}>${formatInline(b.content)}</${tag}>`;
+    } else if (b.type === 'paragraph') {
+      out += `<p>${formatInline(b.content)}</p>`;
+    } else if (b.type === 'quote') {
+      out += `<blockquote>${formatInline(b.content)}</blockquote>`;
+    } else if (b.type === 'divider') {
+      out += `<hr />`;
+    } else if (b.type === 'list') {
+      out += `<ul>${b.items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ul>`;
+    } else if (b.type === 'flow') {
+      const isSingleChain = !b.content.includes('\n') && !/[│▼├└]/.test(b.content) && b.content.includes('→');
+      if (isSingleChain) {
+        const steps = b.content.split(/\s*→\s*/).filter(Boolean);
+        out += `<div class="flow-block"><div class="flow-steps">${steps.map((s, i) =>
+          `<span class="flow-step">${formatInline(s)}</span>${i < steps.length - 1 ? '<span class="flow-arrow">→</span>' : ''}`
+        ).join('')}</div></div>`;
+      } else {
+        out += `<div class="flow-block">${formatInline(b.content)}</div>`;
+      }
+    } else if (b.type === 'table') {
+      out += `<div class="tbl-card"><table><thead><tr>${b.headers.map(h => `<th>${formatInline(h).replace(/\n/g, '<br />')}</th>`).join('')}</tr></thead><tbody>${
+        b.rows.map(r => `<tr>${r.map(c => `<td>${formatInline(c).replace(/\n/g, '<br />')}</td>`).join('')}</tr>`).join('')
+      }</tbody></table></div>`;
+    }
+  }
+  return out;
+}
+
+/* Filtered Data Accessors */
+function getVisibleClauses() {
+  return DB.clauses.filter(c => {
+    if (ui.chapterKey !== 'ALL' && c.chapterKey !== ui.chapterKey) return false;
+    if (ui.clauseFilter === 'linked' && !c.formulaIds.length) return false;
+    return true;
+  });
+}
+
+function getVisibleFormulas() {
+  return DB.formulas.filter(f => {
+    if (ui.formulaCat !== 'ALL' && f.category !== ui.formulaCat) return false;
+    if (ui.herbFilter) {
+      const h = ui.herbFilter;
+      const inIng = f.ingredients.some(x => x.name.includes(h));
+      const inNote = f.noteBlocks.some(b => (b.content || '').includes(h));
+      if (!inIng && !inNote) return false;
+    }
+    if (ui.formulaFilter === 'linked' && !f.clauseIds.length) return false;
+    return true;
+  });
+}
+
+function getVisibleRefs() {
+  return DB.references.filter(r => ui.refCat === 'ALL' || r.category === ui.refCat);
+}
+
+/* Cross-Perspective Navigation */
+function pushJumpHistory(label) {
+  const curId = ui.view === 'clauses' ? ui.selectedClauseId : ui.view === 'formulas' ? ui.selectedFormulaId : ui.selectedRefId;
+  ui.jumpStack.push({ view: ui.view, id: curId, label });
+  if (ui.jumpStack.length > 15) ui.jumpStack.shift();
+}
+
+function jumpToFormula(formulaId, recordBack = true) {
+  if (!formulaMap.has(formulaId)) return;
+  if (recordBack && ui.view !== 'formulas') {
+    pushJumpHistory(ui.view === 'clauses' ? '返回条辨' : '返回速查');
+  }
+  ui.view = 'formulas';
+  ui.formulaCat = 'ALL';
+  ui.formulaFilter = 'all';
+  ui.herbFilter = '';
+  ui.selectedFormulaId = formulaId;
+  openMobileDesk();
+  syncHash();
+  renderAll(true);
+}
+
+function jumpToClause(clauseId, recordBack = true) {
+  if (!clauseMap.has(clauseId)) return;
+  if (recordBack && ui.view !== 'clauses') {
+    pushJumpHistory(ui.view === 'formulas' ? '返回汤方' : '返回速查');
+  }
+  const c = clauseMap.get(clauseId);
+  ui.view = 'clauses';
+  ui.chapterKey = 'ALL';
+  ui.clauseFilter = 'all';
+  ui.selectedClauseId = clauseId;
+  openMobileDesk();
+  syncHash();
+  renderAll(true);
+}
+
+function jumpToRef(refId) {
+  if (!refMap.has(refId)) return;
+  ui.view = 'refs';
+  ui.refCat = 'ALL';
+  ui.selectedRefId = refId;
+  openMobileDesk();
+  syncHash();
+  renderAll(true);
+}
+
+function openMobileDesk() {
+  if (window.innerWidth <= 860) {
+    document.getElementById('desk').classList.add('mobile-open');
+  }
+}
+function closeMobileDesk() {
+  document.getElementById('desk').classList.remove('mobile-open');
+}
+
+function syncHash() {
+  const id = ui.view === 'clauses' ? ui.selectedClauseId : ui.view === 'formulas' ? ui.selectedFormulaId : ui.selectedRefId;
+  if (id) history.replaceState(null, '', `#${ui.view}/${id}`);
+}
+
+/* Render Pane 1: Left Rail */
+function renderRail() {
+  const el = document.getElementById('railContent');
+  let html = '';
+
+  if (ui.view === 'clauses') {
+    html += `<div class="rail-section-label">六经与章节</div>`;
+    html += `<button class="rail-item ${ui.chapterKey === 'ALL' ? 'active' : ''}" data-chap="ALL">
+      <span class="rail-name">全部条辨</span><span class="rail-cnt">${DB.clauses.length}</span>
+    </button>`;
+    let lastMerid = '';
+    for (const ch of DB.chapters) {
+      if (ch.meridian !== lastMerid) {
+        lastMerid = ch.meridian;
+        html += `<div class="rail-section-label">${esc(ch.meridian)}</div>`;
+      }
+      html += `<button class="rail-item ${ui.chapterKey === ch.key ? 'active' : ''}" data-chap="${esc(ch.key)}">
+        <span class="rail-name">${esc(ch.name)}</span><span class="rail-cnt">${ch.count}</span>
+      </button>`;
+    }
+  } else if (ui.view === 'formulas') {
+    const cats = new Map();
+    for (const f of DB.formulas) cats.set(f.category, (cats.get(f.category) || 0) + 1);
+    html += `<div class="rail-section-label">经方分类</div>`;
+    html += `<button class="rail-item jade ${ui.formulaCat === 'ALL' ? 'active' : ''}" data-fcat="ALL">
+      <span class="rail-name">全部经方</span><span class="rail-cnt">${DB.formulas.length}</span>
+    </button>`;
+    for (const [cat, cnt] of cats.entries()) {
+      html += `<button class="rail-item jade ${ui.formulaCat === cat ? 'active' : ''}" data-fcat="${esc(cat)}">
+        <span class="rail-name">${esc(cat)}</span><span class="rail-cnt">${cnt}</span>
+      </button>`;
+    }
+    // High-frequency herbs quick filter
+    const herbCounts = new Map();
+    for (const f of DB.formulas) {
+      for (const h of f.ingredients) herbCounts.set(h.name, (herbCounts.get(h.name) || 0) + 1);
+    }
+    const topHerbs = [...herbCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+    html += `<div class="rail-section-label">按核心药味筛选</div>`;
+    for (const [h, cnt] of topHerbs) {
+      html += `<button class="rail-item jade ${ui.herbFilter === h ? 'active' : ''}" data-herb="${esc(h)}">
+        <span class="rail-name">${esc(h)}</span><span class="rail-cnt">${cnt}方</span>
+      </button>`;
+    }
+  } else {
+    const cats = new Map();
+    for (const r of DB.references) cats.set(r.category, (cats.get(r.category) || 0) + 1);
+    html += `<div class="rail-section-label">速查专题</div>`;
+    html += `<button class="rail-item amber ${ui.refCat === 'ALL' ? 'active' : ''}" data-rcat="ALL">
+      <span class="rail-name">全部附录</span><span class="rail-cnt">${DB.references.length}</span>
+    </button>`;
+    for (const [cat, cnt] of cats.entries()) {
+      html += `<button class="rail-item amber ${ui.refCat === cat ? 'active' : ''}" data-rcat="${esc(cat)}">
+        <span class="rail-name">${esc(cat)}</span><span class="rail-cnt">${cnt}</span>
+      </button>`;
+    }
+  }
+
+  el.innerHTML = html;
+
+  // Bind clicks
+  el.querySelectorAll('[data-chap]').forEach(btn => {
+    btn.onclick = () => {
+      ui.chapterKey = btn.dataset.chap;
+      document.getElementById('rail').classList.remove('mobile-open');
+      renderAll(false);
+    };
+  });
+  el.querySelectorAll('[data-fcat]').forEach(btn => {
+    btn.onclick = () => {
+      ui.formulaCat = btn.dataset.fcat;
+      document.getElementById('rail').classList.remove('mobile-open');
+      renderAll(false);
+    };
+  });
+  el.querySelectorAll('[data-herb]').forEach(btn => {
+    btn.onclick = () => {
+      ui.herbFilter = ui.herbFilter === btn.dataset.herb ? '' : btn.dataset.herb;
+      document.getElementById('rail').classList.remove('mobile-open');
+      renderAll(false);
+    };
+  });
+  el.querySelectorAll('[data-rcat]').forEach(btn => {
+    btn.onclick = () => {
+      ui.refCat = btn.dataset.rcat;
+      document.getElementById('rail').classList.remove('mobile-open');
+      renderAll(false);
+    };
+  });
+}
+
+/* Render Pane 2: Center List */
+function renderList(scrollActiveIntoView = false) {
+  const toolbar = document.getElementById('listToolbar');
+  const banner = document.getElementById('extraBanner');
+  const scroll = document.getElementById('listScroll');
+  banner.innerHTML = '';
+
+  if (ui.view === 'clauses') {
+    const items = getVisibleClauses();
+    const chapObj = DB.chapters.find(c => c.key === ui.chapterKey);
+    const title = chapObj ? `${chapObj.meridian} · ${chapObj.name}` : '全部条辨';
+    toolbar.innerHTML = `
+      <div class="list-heading">${esc(title)} <small>${items.length} 条</small></div>
+      <div class="filter-pills">
+        ${[['all','全部'],['linked','有方']].map(([k, lbl]) =>
+          `<button class="pill ${ui.clauseFilter === k ? 'active' : ''}" data-cf="${k}">${lbl}</button>`
+        ).join('')}
+      </div>
+    `;
+    toolbar.querySelectorAll('[data-cf]').forEach(b => {
+      b.onclick = () => { ui.clauseFilter = b.dataset.cf; renderAll(false); };
+    });
+
+    if (!items.length) {
+      scroll.innerHTML = '<div class="empty-state">当前筛选下没有匹配的条辨。</div>';
+      return;
+    }
+    if (!items.some(c => c.id === ui.selectedClauseId)) {
+      ui.selectedClauseId = items[0].id;
+    }
+
+    let html = '';
+    let lastGroup = '';
+    for (const c of items) {
+      const grpLabel = ui.chapterKey === 'ALL'
+        ? `${c.chapter}${c.group && c.group !== c.chapter ? ' · ' + c.group : ''}`
+        : (c.group || c.chapter);
+      if (grpLabel !== lastGroup) {
+        lastGroup = grpLabel;
+        html += `<div class="stream-group">${esc(grpLabel)}</div>`;
+      }
+      const linked = c.formulaIds.map(id => formulaMap.get(id)).filter(Boolean);
+      html += `
+        <article class="clause-item ${c.id === ui.selectedClauseId ? 'active' : ''} ${c.isSummary ? 'summary' : ''}" data-cid="${c.id}">
+          <div class="clause-meta">
+            <span class="clause-num">
+              条 ${String(c.index).padStart(3, '0')}
+            </span>
+            <div class="clause-flags">
+              ${c.isSummary ? '<span class="mini-tag sum">提要/总结</span>' : ''}
+              ${c.hasTable ? '<span class="mini-tag tbl">鉴别表</span>' : ''}
+              ${c.noteBlocks.length ? `<span class="mini-tag">笔记</span>` : ''}
+            </div>
+          </div>
+          <div class="clause-text">${formatInline(c.title, { linkFormulas: false })}</div>
+          ${linked.length ? `<div class="clause-formulas">${linked.map(f => `<span class="f-chip" data-quick-f="${f.id}">${esc(f.name)}</span>`).join('')}</div>` : ''}
+        </article>
+      `;
+    }
+    scroll.innerHTML = html;
+
+    scroll.querySelectorAll('.clause-item').forEach(card => {
+      card.onclick = () => {
+        ui.selectedClauseId = card.dataset.cid;
+        openMobileDesk();
+        syncHash();
+        renderList(false);
+        renderDesk();
+      };
+    });
+    scroll.querySelectorAll('[data-quick-f]').forEach(chip => {
+      chip.onclick = (e) => {
+        e.stopPropagation();
+        jumpToFormula(chip.dataset.quickF, true);
+      };
+    });
+  } else if (ui.view === 'formulas') {
+    const items = getVisibleFormulas();
+    const title = ui.formulaCat === 'ALL' ? '全部经方' : ui.formulaCat;
+    toolbar.innerHTML = `
+      <div class="list-heading">${esc(title)} <small>${items.length} 首</small></div>
+      <div class="filter-pills">
+        ${[['all','全部'],['linked','有关联条辨']].map(([k, lbl]) =>
+          `<button class="pill jade ${ui.formulaFilter === k ? 'active' : ''}" data-ff="${k}">${lbl}</button>`
+        ).join('')}
+      </div>
+    `;
+    toolbar.querySelectorAll('[data-ff]').forEach(b => {
+      b.onclick = () => { ui.formulaFilter = b.dataset.ff; renderAll(false); };
+    });
+
+    if (ui.herbFilter) {
+      banner.innerHTML = `<div class="herb-filter-banner">
+        <span>正在筛选含药味「<strong>${esc(ui.herbFilter)}</strong>」的经方（共 ${items.length} 首）</span>
+        <button id="clearHerbBtn">清除筛选 ✕</button>
+      </div>`;
+      document.getElementById('clearHerbBtn').onclick = () => { ui.herbFilter = ''; renderAll(false); };
+    }
+
+    if (!items.length) {
+      scroll.innerHTML = '<div class="empty-state">当前筛选下没有匹配的经方。</div>';
+      return;
+    }
+    if (!items.some(f => f.id === ui.selectedFormulaId)) {
+      ui.selectedFormulaId = items[0].id;
+    }
+
+    scroll.innerHTML = `<div class="formula-grid">${items.map(f => {
+      const previewHerbs = f.ingredients.slice(0, 5);
+      return `
+        <article class="formula-card ${f.id === ui.selectedFormulaId ? 'active' : ''}" data-fid="${f.id}">
+          <div class="fc-top">
+            <div class="fc-name">${esc(f.name)}</div>
+            <span class="fc-cat">${esc(f.category.split(' · ')[0])}</span>
+          </div>
+          ${previewHerbs.length ? `<div class="fc-herbs">${previewHerbs.map(h => `<span class="fc-herb">${esc(h.name)}</span>`).join('')}${f.ingredients.length > 5 ? `<span class="fc-herb">+${f.ingredients.length - 5}</span>` : ''}</div>` : `<div style="font-size:12px;color:var(--ink-3)">点开查看方解与临证笔记</div>`}
+          <div class="fc-foot">
+            <span class="fc-link-cnt">${f.clauseIds.length} 条关联条辨</span>
+            <span>${f.hasTable ? '含鉴别表' : (f.variations.length ? `${f.variations.length}项加减` : `${f.noteBlocks.length}段笔记`)}</span>
+          </div>
+        </article>
+      `;
+    }).join('')}</div>`;
+
+    scroll.querySelectorAll('.formula-card').forEach(card => {
+      card.onclick = () => {
+        ui.selectedFormulaId = card.dataset.fid;
+        openMobileDesk();
+        syncHash();
+        renderList(false);
+        renderDesk();
+      };
+    });
+  } else {
+    const items = getVisibleRefs();
+    const title = ui.refCat === 'ALL' ? '速查附录' : ui.refCat;
+    toolbar.innerHTML = `<div class="list-heading">${esc(title)} <small>${items.length} 篇</small></div>`;
+    if (!items.length) {
+      scroll.innerHTML = '<div class="empty-state">暂无附录内容。</div>';
+      return;
+    }
+    if (!items.some(r => r.id === ui.selectedRefId)) {
+      ui.selectedRefId = items[0].id;
+    }
+    scroll.innerHTML = items.map(r => `
+      <article class="clause-item ${r.id === ui.selectedRefId ? 'active' : ''}" data-rid="${r.id}">
+        <div class="clause-meta">
+          <span class="mini-tag tbl">${esc(r.category)}</span>
+          <span class="mini-tag">${r.noteBlocks.filter(b => b.type === 'table').length ? '含总表' : '专题笔记'}</span>
+        </div>
+        <div class="clause-text">${esc(r.title)}</div>
+      </article>
+    `).join('');
+    scroll.querySelectorAll('[data-rid]').forEach(card => {
+      card.onclick = () => {
+        ui.selectedRefId = card.dataset.rid;
+        openMobileDesk();
+        syncHash();
+        renderList(false);
+        renderDesk();
+      };
+    });
+  }
+
+  if (scrollActiveIntoView) {
+    const activeEl = scroll.querySelector('.active');
+    if (activeEl) activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+
+/* Render Pane 3: Right Study Desk */
+function renderDesk() {
+  const inner = document.getElementById('deskInner');
+  document.getElementById('deskScroll').scrollTop = 0;
+
+  if (ui.view === 'clauses') {
+    const visible = getVisibleClauses();
+    const c = clauseMap.get(ui.selectedClauseId) || visible[0];
+    if (!c) { inner.innerHTML = '<div class="empty-state">请选择左侧条辨开始研读。</div>'; return; }
+    const idx = visible.findIndex(x => x.id === c.id);
+    const prev = idx > 0 ? visible[idx - 1] : null;
+    const next = idx >= 0 && idx < visible.length - 1 ? visible[idx + 1] : null;
+    const linkedFormulas = c.formulaIds.map(id => formulaMap.get(id)).filter(Boolean);
+
+    inner.innerHTML = `
+      <header class="desk-header">
+        <div class="desk-crumb">
+          <div class="crumb-path">
+            <button class="icon-btn mobile-close-desk" id="closeDeskBtn">← 列表</button>
+            <span class="crumb-pill clause">条 ${String(c.index).padStart(3, '0')}</span>
+            <span>${esc(c.meridian)} › ${esc(c.chapter)}${c.group ? ' › ' + esc(c.group) : ''}</span>
+          </div>
+          <div class="desk-nav">
+            <button class="nav-step" id="prevItem" ${prev ? '' : 'disabled'}>← 上一条</button>
+            <button class="nav-step" id="nextItem" ${next ? '' : 'disabled'}>下一条 →</button>
+          </div>
+        </div>
+        <h1 class="desk-classical">${formatInline(c.title)}</h1>
+        <div class="desk-actions">
+          <button class="nav-step" id="copyBtn">复制原文</button>
+        </div>
+      </header>
+
+      ${linkedFormulas.length ? `
+        <div class="sec-title"><span><i class="sec-bar jade"></i>关联汤方（点击切入汤方视角）</span><span>${linkedFormulas.length} 首</span></div>
+        <div class="bridge-grid">
+          ${linkedFormulas.map(f => `
+            <div class="bridge-formula" data-jump-formula="${f.id}">
+              <div class="bf-head">
+                <div class="bf-name">${esc(f.name)}</div>
+                <span class="bf-go">汤方视角 →</span>
+              </div>
+              ${f.ingredients.length ? `<div class="bf-herbs">${f.ingredients.slice(0, 6).map(h => `<span class="bf-herb">${esc(h.name)}<em>${esc(h.dose)}</em></span>`).join('')}</div>` : `<div style="font-size:12px;color:var(--ink-3)">${esc(f.category)} · 查看方解与关联条辨</div>`}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div class="sec-title"><span><i class="sec-bar"></i>学习笔记与辨证解析</span>${c.hasTable ? '<span>含鉴别对比表</span>' : ''}</div>
+      <div class="notes-article">${renderBlocks(c.noteBlocks)}</div>
+
+      ${c.subNotes && c.subNotes.length ? `
+        <div class="sec-title"><span><i class="sec-bar amber"></i>附条与临床延伸</span><span>${c.subNotes.length} 项</span></div>
+        ${c.subNotes.map(sn => `
+          <div class="sub-card">
+            <h3 class="sub-title">${formatInline(sn.title)}</h3>
+            ${sn.noteBlocks && sn.noteBlocks.length ? `<div class="notes-article" style="border:0;padding:0;background:transparent;">${renderBlocks(sn.noteBlocks)}</div>` : ''}
+            ${sn.children && sn.children.length ? `<div style="margin-top:8px;padding-left:12px;border-left:2px solid var(--border);">${sn.children.map(gc => `<div style="margin-bottom:6px;"><strong>${formatInline(gc.title)}</strong>${gc.noteBlocks && gc.noteBlocks.length ? renderBlocks(gc.noteBlocks) : ''}</div>`).join('')}</div>` : ''}
+          </div>
+        `).join('')}
+      ` : ''}
+    `;
+
+    bindDeskCommon(c.id, stripMd(c.title), prev && prev.id, next && next.id, 'clause');
+  } else if (ui.view === 'formulas') {
+    const visible = getVisibleFormulas();
+    const f = formulaMap.get(ui.selectedFormulaId) || visible[0];
+    if (!f) { inner.innerHTML = '<div class="empty-state">请选择左侧经方查看详情。</div>'; return; }
+    const idx = visible.findIndex(x => x.id === f.id);
+    const prev = idx > 0 ? visible[idx - 1] : null;
+    const next = idx >= 0 && idx < visible.length - 1 ? visible[idx + 1] : null;
+    const linkedClauses = f.clauseIds.map(id => clauseMap.get(id)).filter(Boolean);
+
+    inner.innerHTML = `
+      <header class="desk-header">
+        <div class="desk-crumb">
+          <div class="crumb-path">
+            <button class="icon-btn mobile-close-desk" id="closeDeskBtn">← 列表</button>
+            <span class="crumb-pill formula">经方</span>
+            <span>${esc(f.category)}</span>
+          </div>
+          <div class="desk-nav">
+            <button class="nav-step" id="prevItem" ${prev ? '' : 'disabled'}>← 上一方</button>
+            <button class="nav-step" id="nextItem" ${next ? '' : 'disabled'}>下一方 →</button>
+          </div>
+        </div>
+        <h1 class="desk-formula-title">
+          ${esc(f.name)}
+          ${f.aliases && f.aliases.length ? `<span class="desk-alias">亦称：${esc(f.aliases.join(' / '))}</span>` : ''}
+        </h1>
+        <div class="desk-actions">
+          <button class="nav-step" id="copyBtn">复制方名与组成</button>
+        </div>
+      </header>
+
+      ${f.ingredients && f.ingredients.length ? `
+        <div class="sec-title"><span><i class="sec-bar jade"></i>药物组成与原方剂量</span><span>${f.ingredients.length} 味</span></div>
+        <div class="rx-box">
+          <div class="rx-grid">
+            ${f.ingredients.map(h => `
+              <div class="rx-item" data-filter-herb="${esc(h.name)}" title="点击筛选所有含「${esc(h.name)}」的经方">
+                <span class="rx-herb">${esc(h.name)}</span>
+                <span class="rx-dose">${esc(h.dose)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rx-tip">
+            <span>提示：点击任意药味，可筛出本笔记中所有含该药的经方</span>
+            <span>汉制参考：三两 ≈ 9g · 一两 = 24铢</span>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="sec-title"><span><i class="sec-bar"></i>关联条辨（点击切入条辨视角）</span><span>${linkedClauses.length} 条</span></div>
+      ${linkedClauses.length ? `
+        <div class="bridge-clauses">
+          ${linkedClauses.map(c => `
+            <div class="bridge-clause" data-jump-clause="${c.id}">
+              <div class="bc-top">
+                <span>条 ${String(c.index).padStart(3, '0')} · ${esc(c.chapter)}${c.group ? ' · ' + esc(c.group) : ''}</span>
+                <span class="bc-go">条辨视角 →</span>
+              </div>
+              <div class="bc-text">${formatInline(c.title, { linkFormulas: false })}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : `<div class="sub-card" style="color:var(--ink-3)">暂未在太阳篇条辨中直接出现，属于《方剂》拓展收录。</div>`}
+
+      <div class="sec-title"><span><i class="sec-bar jade"></i>方义与临证笔记</span></div>
+      <div class="notes-article">${renderBlocks(f.noteBlocks)}</div>
+
+      ${f.variations && f.variations.length ? `
+        <div class="sec-title"><span><i class="sec-bar amber"></i>随证加减与临床应用</span><span>${f.variations.length} 项</span></div>
+        ${f.variations.map(v => `
+          <div class="sub-card">
+            <h3 class="sub-title">${formatInline(v.title)}</h3>
+            ${v.noteBlocks && v.noteBlocks.length ? `<div class="notes-article" style="border:0;padding:0;background:transparent;">${renderBlocks(v.noteBlocks)}</div>` : ''}
+          </div>
+        `).join('')}
+      ` : ''}
+    `;
+
+    const copyTxt = f.name + (f.ingredients.length ? '\n' + f.ingredients.map(h => `${h.name} ${h.dose}`).join('，') : '');
+    bindDeskCommon(f.id, copyTxt, prev && prev.id, next && next.id, 'formula');
+
+    inner.querySelectorAll('[data-filter-herb]').forEach(el => {
+      el.onclick = () => {
+        ui.herbFilter = el.dataset.filterHerb;
+        ui.formulaCat = 'ALL';
+        closeMobileDesk();
+        renderAll(false);
+      };
+    });
+  } else {
+    const visible = getVisibleRefs();
+    const r = refMap.get(ui.selectedRefId) || visible[0];
+    if (!r) { inner.innerHTML = '<div class="empty-state">请选择左侧专题查看。</div>'; return; }
+    inner.innerHTML = `
+      <header class="desk-header">
+        <div class="desk-crumb">
+          <div class="crumb-path">
+            <button class="icon-btn mobile-close-desk" id="closeDeskBtn">← 列表</button>
+            <span class="crumb-pill ref">${esc(r.category)}</span>
+          </div>
+        </div>
+        <h1 class="desk-formula-title">${esc(r.title)}</h1>
+      </header>
+      <div class="notes-article">
+        ${renderBlocks(r.noteBlocks)}
+        ${(r.images || []).map(src => `<img class="ref-img" src="${esc(src)}" alt="${esc(r.title)}" loading="lazy" />`).join('')}
+      </div>
+    `;
+    const closeBtn = document.getElementById('closeDeskBtn');
+    if (closeBtn) closeBtn.onclick = closeMobileDesk;
+    bindInlineJumps(inner);
+  }
+}
+
+function bindInlineJumps(root) {
+  root.querySelectorAll('[data-jump-formula]').forEach(el => {
+    el.onclick = () => jumpToFormula(el.dataset.jumpFormula, true);
+  });
+  root.querySelectorAll('[data-jump-clause]').forEach(el => {
+    el.onclick = () => jumpToClause(el.dataset.jumpClause, true);
+  });
+}
+
+function bindDeskCommon(itemId, copyText, prevId, nextId, kind) {
+  const inner = document.getElementById('deskInner');
+  const closeBtn = document.getElementById('closeDeskBtn');
+  if (closeBtn) closeBtn.onclick = closeMobileDesk;
+
+  const copyBtn = document.getElementById('copyBtn');
+  if (copyBtn) {
+    copyBtn.onclick = () => {
+      navigator.clipboard?.writeText(copyText);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = '已复制 ✓';
+      setTimeout(() => copyBtn.textContent = old, 1200);
+    };
+  }
+
+  const prevBtn = document.getElementById('prevItem');
+  if (prevBtn && prevId) {
+    prevBtn.onclick = () => {
+      if (kind === 'clause') ui.selectedClauseId = prevId; else ui.selectedFormulaId = prevId;
+      syncHash();
+      renderList(true);
+      renderDesk();
+    };
+  }
+  const nextBtn = document.getElementById('nextItem');
+  if (nextBtn && nextId) {
+    nextBtn.onclick = () => {
+      if (kind === 'clause') ui.selectedClauseId = nextId; else ui.selectedFormulaId = nextId;
+      syncHash();
+      renderList(true);
+      renderDesk();
+    };
+  }
+
+  bindInlineJumps(inner);
+}
+
+/* Topbar & Overall Render */
+function renderTopbarState() {
+  document.querySelectorAll('.view-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.view === ui.view);
+  });
+  const backBtn = document.getElementById('backJumpBtn');
+  if (ui.jumpStack.length) {
+    const top = ui.jumpStack[ui.jumpStack.length - 1];
+    backBtn.style.display = 'inline-flex';
+    backBtn.textContent = '← ' + top.label;
+  } else {
+    backBtn.style.display = 'none';
+  }
+}
+
+function renderAll(scrollActive = false) {
+  renderTopbarState();
+  renderRail();
+  renderList(scrollActive);
+  renderDesk();
+}
+
+/* Global Search */
+function runSearch(q) {
+  const pop = document.getElementById('searchPop');
+  const kw = q.trim().toLowerCase();
+  if (!kw) { pop.classList.remove('open'); return; }
+
+  const fHits = DB.formulas.filter(f =>
+    f.name.toLowerCase().includes(kw) ||
+    f.ingredients.some(h => h.name.toLowerCase().includes(kw)) ||
+    f.noteBlocks.some(b => (b.content || '').toLowerCase().includes(kw))
+  ).slice(0, 6);
+
+  const cHits = DB.clauses.filter(c =>
+    c.title.toLowerCase().includes(kw) ||
+    c.noteBlocks.some(b => (b.content || '').toLowerCase().includes(kw) || (b.rows && b.rows.flat().join(' ').toLowerCase().includes(kw)))
+  ).slice(0, 8);
+
+  const rHits = DB.references.filter(r =>
+    r.title.toLowerCase().includes(kw) ||
+    r.noteBlocks.some(b => (b.content || '').toLowerCase().includes(kw))
+  ).slice(0, 4);
+
+  if (!fHits.length && !cHits.length && !rHits.length) {
+    pop.innerHTML = `<div class="empty-state" style="padding:20px;">未找到包含「${esc(q)}」的内容</div>`;
+    pop.classList.add('open');
+    return;
+  }
+
+  let html = '';
+  if (fHits.length) {
+    html += `<div class="sp-group">汤方 (${fHits.length})</div>`;
+    html += fHits.map(f => `
+      <div class="sp-item" data-sf="${f.id}">
+        <span class="sp-badge f">汤方</span>
+        <div class="sp-text">
+          <div class="sp-title">${esc(f.name)}</div>
+          <div class="sp-sub">${esc(f.category)} · ${f.ingredients.slice(0, 4).map(h => h.name).join('、') || `${f.clauseIds.length}条关联条辨`}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  if (cHits.length) {
+    html += `<div class="sp-group">条辨 (${cHits.length})</div>`;
+    html += cHits.map(c => `
+      <div class="sp-item" data-sc="${c.id}">
+        <span class="sp-badge c">条 ${String(c.index).padStart(3, '0')}</span>
+        <div class="sp-text">
+          <div class="sp-title">${formatInline(c.title, { linkFormulas: false })}</div>
+          <div class="sp-sub">${esc(c.chapter)}${c.group ? ' · ' + esc(c.group) : ''}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  if (rHits.length) {
+    html += `<div class="sp-group">速查附录 (${rHits.length})</div>`;
+    html += rHits.map(r => `
+      <div class="sp-item" data-sr="${r.id}">
+        <span class="sp-badge r">附录</span>
+        <div class="sp-text">
+          <div class="sp-title">${esc(r.title)}</div>
+          <div class="sp-sub">${esc(r.category)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  pop.innerHTML = html;
+  pop.classList.add('open');
+  pop.querySelectorAll('[data-sf]').forEach(el => el.onclick = () => { pop.classList.remove('open'); jumpToFormula(el.dataset.sf, true); });
+  pop.querySelectorAll('[data-sc]').forEach(el => el.onclick = () => { pop.classList.remove('open'); jumpToClause(el.dataset.sc, true); });
+  pop.querySelectorAll('[data-sr]').forEach(el => el.onclick = () => { pop.classList.remove('open'); jumpToRef(el.dataset.sr); });
+}
+
+/* Events */
+document.querySelectorAll('.view-tab').forEach(btn => {
+  btn.onclick = () => {
+    ui.view = btn.dataset.view;
+    closeMobileDesk();
+    syncHash();
+    renderAll(false);
+  };
+});
+
+document.getElementById('brandHome').onclick = () => {
+  ui.view = 'clauses';
+  ui.chapterKey = 'ALL';
+  ui.clauseFilter = 'all';
+  closeMobileDesk();
+  renderAll(false);
+};
+
+document.getElementById('backJumpBtn').onclick = () => {
+  const prev = ui.jumpStack.pop();
+  if (!prev) return;
+  ui.view = prev.view;
+  if (prev.view === 'clauses') ui.selectedClauseId = prev.id;
+  else if (prev.view === 'formulas') ui.selectedFormulaId = prev.id;
+  else ui.selectedRefId = prev.id;
+  syncHash();
+  renderAll(true);
+};
+
+document.getElementById('themeBtn').onclick = () => {
+  const cur = document.documentElement.dataset.theme;
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+};
+
+document.getElementById('mobileMenuBtn').onclick = () => {
+  document.getElementById('rail').classList.toggle('mobile-open');
+};
+
+const searchInput = document.getElementById('globalSearch');
+searchInput.addEventListener('input', e => runSearch(e.target.value));
+searchInput.addEventListener('focus', e => { if (e.target.value.trim()) runSearch(e.target.value); });
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-box')) document.getElementById('searchPop').classList.remove('open');
+  if (window.innerWidth <= 860 && !e.target.closest('.rail') && !e.target.closest('#mobileMenuBtn')) {
+    document.getElementById('rail').classList.remove('mobile-open');
+  }
+});
+
+/* Keyboard Shortcuts */
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+    return;
+  }
+  if (document.activeElement === searchInput) {
+    if (e.key === 'Escape') {
+      searchInput.blur();
+      document.getElementById('searchPop').classList.remove('open');
+    }
+    return;
+  }
+  if (e.key === '/') { e.preventDefault(); searchInput.focus(); return; }
+  if (e.key === '1') { ui.view = 'clauses'; renderAll(false); return; }
+  if (e.key === '2') { ui.view = 'formulas'; renderAll(false); return; }
+  if (e.key === '3') { ui.view = 'refs'; renderAll(false); return; }
+  if (e.key === 'j' || e.key === 'ArrowDown') {
+    document.getElementById('nextItem')?.click();
+  } else if (e.key === 'k' || e.key === 'ArrowUp') {
+    document.getElementById('prevItem')?.click();
+  }
+});
+
+/* Boot */
+function applyInitialHash() {
+  const h = location.hash.replace(/^#/, '');
+  if (!h) return;
+  const [v, id] = h.split('/');
+  if (v === 'clauses' && clauseMap.has(id)) { ui.view = 'clauses'; ui.selectedClauseId = id; }
+  else if (v === 'formulas' && formulaMap.has(id)) { ui.view = 'formulas'; ui.selectedFormulaId = id; }
+  else if (v === 'refs' && refMap.has(id)) { ui.view = 'refs'; ui.selectedRefId = id; }
+}
+
+fetch('./shanghan-data.json')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(json => {
+    DB = json;
+    DB.clauses.forEach(c => clauseMap.set(c.id, c));
+    DB.formulas.forEach(f => {
+      formulaMap.set(f.id, f);
+      formulaByName.set(f.name, f);
+      (f.aliases || []).forEach(a => formulaByName.set(a.replace(/方$/, '').replace(/朮/g, '术'), f));
+    });
+    DB.references.forEach(r => refMap.set(r.id, r));
+
+    document.getElementById('cntClauses').textContent = DB.clauses.length;
+    document.getElementById('cntFormulas').textContent = DB.formulas.length;
+    document.getElementById('cntRefs').textContent = DB.references.length;
+
+    ui.selectedClauseId = DB.clauses[0]?.id || null;
+    ui.selectedFormulaId = DB.formulas[0]?.id || null;
+    ui.selectedRefId = DB.references[0]?.id || null;
+    applyInitialHash();
+    renderAll(false);
+  })
+  .catch(() => {
+    document.getElementById('deskInner').innerHTML = `
+      <div class="empty-state">
+        无法读取 <code>./shanghan-data.json</code>。<br/>
+        请在项目根目录运行 <code>npx hexo server</code> 或 <code>npx serve source</code> 后访问 <code>/shanghan.html</code>。
+      </div>
+    `;
+  });
+</script>
+</body>
+</html>
