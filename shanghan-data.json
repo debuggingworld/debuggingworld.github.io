@@ -6580,9 +6580,7 @@
     {
       "id": "f-1",
       "name": "桂枝汤",
-      "aliases": [
-        "桂枝汤方"
-      ],
+      "aliases": [],
       "category": "太阳 · 中风",
       "ingredients": [
         {
@@ -6665,9 +6663,7 @@
     {
       "id": "f-2",
       "name": "桂枝加葛根汤",
-      "aliases": [
-        "桂枝加葛根汤方"
-      ],
+      "aliases": [],
       "category": "太阳 · 中风",
       "ingredients": [
         {
@@ -6729,9 +6725,7 @@
     {
       "id": "f-3",
       "name": "桂枝加附子汤",
-      "aliases": [
-        "桂枝加附子汤方"
-      ],
+      "aliases": [],
       "category": "太阳 · 中风",
       "ingredients": [
         {
@@ -6993,9 +6987,7 @@
     {
       "id": "f-7",
       "name": "桂枝去桂加茯苓白术汤",
-      "aliases": [
-        "桂枝去桂加茯苓白术汤方"
-      ],
+      "aliases": [],
       "category": "太阳 · 中风",
       "ingredients": [
         {
@@ -7938,9 +7930,7 @@
     {
       "id": "f-37",
       "name": "苓桂术甘汤",
-      "aliases": [
-        "苓桂朮甘汤"
-      ],
+      "aliases": [],
       "category": "太阳中篇 · 变证",
       "ingredients": [
         {
@@ -8730,9 +8720,7 @@
     {
       "id": "f-56",
       "name": "大陷胸汤",
-      "aliases": [
-        "大陷胸汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -8835,9 +8823,7 @@
     {
       "id": "f-64",
       "name": "大黄黄连泻心汤",
-      "aliases": [
-        "大黄黄连泻心汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -8893,9 +8879,7 @@
     {
       "id": "f-72",
       "name": "白虎汤",
-      "aliases": [
-        "白虎汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9057,9 +9041,7 @@
     {
       "id": "f-57",
       "name": "小陷胸汤",
-      "aliases": [
-        "小陷胸汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9098,9 +9080,7 @@
     {
       "id": "f-58",
       "name": "文蛤散",
-      "aliases": [
-        "文蛤散方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9123,9 +9103,7 @@
     {
       "id": "f-59",
       "name": "三物小白散",
-      "aliases": [
-        "三物小白散方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9174,9 +9152,7 @@
     {
       "id": "f-60",
       "name": "柴胡桂枝汤",
-      "aliases": [
-        "柴胡桂枝汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9259,9 +9235,7 @@
     {
       "id": "f-61",
       "name": "柴胡桂枝干姜汤",
-      "aliases": [
-        "柴胡桂枝干姜汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9328,9 +9302,7 @@
     {
       "id": "f-62",
       "name": "半夏泻心汤",
-      "aliases": [
-        "半夏泻心汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9397,9 +9369,7 @@
     {
       "id": "f-63",
       "name": "十枣汤",
-      "aliases": [
-        "十枣汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9443,9 +9413,7 @@
     {
       "id": "f-65",
       "name": "附子泻心汤",
-      "aliases": [
-        "附子泻心汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9492,9 +9460,7 @@
     {
       "id": "f-66",
       "name": "生姜泻心汤",
-      "aliases": [
-        "生姜泻心汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9577,9 +9543,7 @@
     {
       "id": "f-67",
       "name": "甘草泻心汤",
-      "aliases": [
-        "甘草泻心汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9655,9 +9619,7 @@
     {
       "id": "f-68",
       "name": "赤石脂禹余粮汤",
-      "aliases": [
-        "赤石脂禹余粮汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9688,9 +9650,7 @@
     {
       "id": "f-69",
       "name": "旋覆代赭石汤",
-      "aliases": [
-        "旋覆代赭石汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9795,9 +9755,7 @@
     {
       "id": "f-70",
       "name": "桂枝人参汤",
-      "aliases": [
-        "桂枝人参汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9948,9 +9906,7 @@
     {
       "id": "f-71",
       "name": "瓜蒂散",
-      "aliases": [
-        "瓜蒂散方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -9981,9 +9937,7 @@
     {
       "id": "f-73",
       "name": "黄芩汤",
-      "aliases": [
-        "黄芩汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -10059,9 +10013,7 @@
     {
       "id": "f-74",
       "name": "黄芩加半夏生姜汤",
-      "aliases": [
-        "黄芩加半夏生姜汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -10120,9 +10072,7 @@
     {
       "id": "f-75",
       "name": "黄连汤",
-      "aliases": [
-        "黄连汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -10218,9 +10168,7 @@
     {
       "id": "f-76",
       "name": "桂枝附子汤",
-      "aliases": [
-        "桂枝附子汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -10296,9 +10244,7 @@
     {
       "id": "f-77",
       "name": "桂枝附子去桂加白术汤",
-      "aliases": [
-        "桂枝附子去桂加白朮汤方"
-      ],
+      "aliases": [],
       "category": "太阳下篇 · 结胸/痞证/杂证",
       "ingredients": [
         {
@@ -10548,9 +10494,7 @@
     {
       "id": "f-15",
       "name": "大柴胡汤",
-      "aliases": [
-        "大柴胡汤方"
-      ],
+      "aliases": [],
       "category": "阳明",
       "ingredients": [
         {
@@ -10623,9 +10567,7 @@
     {
       "id": "f-16",
       "name": "小柴胡汤",
-      "aliases": [
-        "小柴胡汤方"
-      ],
+      "aliases": [],
       "category": "少阳",
       "ingredients": [
         {
@@ -10816,9 +10758,7 @@
     {
       "id": "f-19",
       "name": "四逆汤",
-      "aliases": [
-        "四逆汤方"
-      ],
+      "aliases": [],
       "category": "温里 / 杂病方",
       "ingredients": [
         {
@@ -10929,9 +10869,7 @@
     {
       "id": "f-20",
       "name": "甘草附子汤",
-      "aliases": [
-        "甘草附子汤方"
-      ],
+      "aliases": [],
       "category": "温里 / 杂病方",
       "ingredients": [
         {
@@ -11174,9 +11112,7 @@
     {
       "id": "f-23",
       "name": "芍药甘草附子汤",
-      "aliases": [
-        "芍药甘草附子汤方"
-      ],
+      "aliases": [],
       "category": "温里 / 杂病方",
       "ingredients": [
         {
@@ -11219,9 +11155,7 @@
     {
       "id": "f-25",
       "name": "栀子甘草豉汤",
-      "aliases": [
-        "栀子甘草豉汤方"
-      ],
+      "aliases": [],
       "category": "温里 / 杂病方",
       "ingredients": [
         {

@@ -1157,9 +1157,6 @@ function renderDesk() {
           </div>
         </div>
         <h1 class="desk-classical">${formatInline(c.title)}</h1>
-        <div class="desk-actions">
-          <button class="nav-step" id="copyBtn">复制原文</button>
-        </div>
       </header>
 
       ${linkedFormulas.length ? `
@@ -1217,11 +1214,11 @@ function renderDesk() {
         </div>
         <h1 class="desk-formula-title">
           ${esc(f.name)}
-          ${f.aliases && f.aliases.length ? `<span class="desk-alias">亦称：${esc(f.aliases.join(' / '))}</span>` : ''}
+          ${(() => {
+            const realAliases = (f.aliases || []).filter(a => a.replace(/方$/, '').replace(/朮/g, '术') !== f.name);
+            return realAliases.length ? `<span class="desk-alias">亦称：${esc(realAliases.join(' / '))}</span>` : '';
+          })()}
         </h1>
-        <div class="desk-actions">
-          <button class="nav-step" id="copyBtn">复制方名与组成</button>
-        </div>
       </header>
 
       ${f.ingredients && f.ingredients.length ? `
