@@ -505,7 +505,7 @@
     .notes-article h4 { font-size: 15px; color: var(--cinnabar); }
     .notes-article h5 { font-size: 14px; color: var(--jade); }
     .notes-article > :first-child { margin-top: 0; }
-    .notes-article ul { margin: 8px 0 14px; padding-left: 20px; color: var(--ink-2); }
+    .notes-article ul, .notes-article ol { margin: 8px 0 14px; padding-left: 20px; color: var(--ink-2); }
     .notes-article li { margin-bottom: 6px; line-height: 1.75; }
     .notes-article blockquote {
       margin: 12px 0; padding: 10px 14px;
@@ -851,11 +851,22 @@ function renderMarkdown(md) {
       continue;
     }
 
+    // Ordered list (1. 2. 3.)
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      out += `<ol>${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ol>`;
+      continue;
+    }
+
     // Paragraph (collect consecutive non-special lines)
     const pBuf = [];
     while (i < lines.length) {
       const t = lines[i].trim();
-      if (!t || t.startsWith('```') || /^[-*_]{3,}$/.test(t) || /^#{1,6}\s+/.test(t) || t.startsWith('>') || /^[-*+]\s+/.test(t) || (t.startsWith('|') && i + 1 < lines.length && /^\|(?:\s*:?-{2,}:?\s*\|)+/.test(lines[i + 1].trim()))) {
+      if (!t || t.startsWith('```') || /^[-*_]{3,}$/.test(t) || /^#{1,6}\s+/.test(t) || t.startsWith('>') || /^[-*+]\s+/.test(t) || /^\d+\.\s+/.test(t) || (t.startsWith('|') && i + 1 < lines.length && /^\|(?:\s*:?-{2,}:?\s*\|)+/.test(lines[i + 1].trim()))) {
         break;
       }
       pBuf.push(t);
