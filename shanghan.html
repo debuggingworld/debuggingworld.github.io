@@ -971,6 +971,7 @@ function getCurrentSelectedId() {
 }
 
 function buildNavSnapshot() {
+  const listEl = document.getElementById('listScroll');
   return {
     shNav: true,
     view: ui.view,
@@ -985,6 +986,7 @@ function buildNavSnapshot() {
     selectedRefId: ui.selectedRefId,
     mobileDeskOpen: ui.mobileDeskOpen,
     mobileRailOpen: ui.mobileRailOpen,
+    listScrollTop: listEl ? listEl.scrollTop : 0,
     jumpStack: ui.jumpStack.map(x => ({ ...x })),
   };
 }
@@ -1761,7 +1763,11 @@ window.addEventListener('popstate', e => {
     ui.mobileRailOpen = Boolean(st.mobileRailOpen);
     ui.jumpStack = Array.isArray(st.jumpStack) ? st.jumpStack.map(x => ({ ...x })) : [];
     applyMobilePanels();
-    renderAll(true);
+    renderAll(false);
+    if (typeof st.listScrollTop === 'number') {
+      const listEl = document.getElementById('listScroll');
+      if (listEl) listEl.scrollTop = st.listScrollTop;
+    }
   } else if (isMobileLayout() && (ui.mobileDeskOpen || ui.mobileRailOpen)) {
     ui.mobileDeskOpen = false;
     ui.mobileRailOpen = false;
