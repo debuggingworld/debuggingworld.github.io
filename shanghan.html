@@ -757,8 +757,13 @@ const ui = {
   herbsExpanded: false,
   mobileDeskOpen: false,
   mobileRailOpen: false,
+  navDepth: 0,
   jumpStack: [],              // { view, id, label }
 };
+let lastRenderedListKey = '';
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
 
 /* Theme */
 function applyTheme(theme) {
@@ -986,9 +991,15 @@ function buildNavSnapshot() {
     selectedRefId: ui.selectedRefId,
     mobileDeskOpen: ui.mobileDeskOpen,
     mobileRailOpen: ui.mobileRailOpen,
+    navDepth: ui.navDepth,
     listScrollTop: listEl ? listEl.scrollTop : 0,
     jumpStack: ui.jumpStack.map(x => ({ ...x })),
   };
+}
+
+function saveCurrentHistoryState() {
+  if (!isMobileLayout() || !history.state?.shNav) return;
+  history.replaceState(buildNavSnapshot(), '', location.hash || `#${ui.view}`);
 }
 
 function applyMobilePanels() {
@@ -1007,16 +1018,17 @@ function syncHash(push = false) {
   const hash = (isMobileLayout() && !ui.mobileDeskOpen)
     ? `#${ui.view}`
     : (id ? `#${ui.view}/${id}` : `#${ui.view}`);
-  const snap = buildNavSnapshot();
   if (push && isMobileLayout()) {
-    history.pushState(snap, '', hash);
+    ui.navDepth += 1;
+    history.pushState(buildNavSnapshot(), '', hash);
   } else {
-    history.replaceState(snap, '', hash);
+    history.replaceState(buildNavSnapshot(), '', hash);
   }
 }
 
 function jumpToFormula(formulaId, recordBack = true) {
   if (!formulaMap.has(formulaId)) return;
+  saveCurrentHistoryState();
   if (recordBack && ui.view !== 'formulas') {
     pushJumpHistory(ui.view === 'clauses' ? '返回条辨' : '返回速查');
   }
@@ -1028,12 +1040,13 @@ function jumpToFormula(formulaId, recordBack = true) {
   ui.mobileRailOpen = false;
   ui.mobileDeskOpen = isMobileLayout();
   applyMobilePanels();
-  syncHash(true);
   renderAll(true);
+  syncHash(true);
 }
 
 function jumpToClause(clauseId, recordBack = true) {
   if (!clauseMap.has(clauseId)) return;
+  saveCurrentHistoryState();
   if (recordBack && ui.view !== 'clauses') {
     pushJumpHistory(ui.view === 'formulas' ? '返回汤方' : '返回速查');
   }
@@ -1044,20 +1057,21 @@ function jumpToClause(clauseId, recordBack = true) {
   ui.mobileRailOpen = false;
   ui.mobileDeskOpen = isMobileLayout();
   applyMobilePanels();
-  syncHash(true);
   renderAll(true);
+  syncHash(true);
 }
 
 function jumpToRef(refId) {
   if (!refMap.has(refId)) return;
+  saveCurrentHistoryState();
   ui.view = 'refs';
   ui.refCat = 'ALL';
   ui.selectedRefId = refId;
   ui.mobileRailOpen = false;
   ui.mobileDeskOpen = isMobileLayout();
   applyMobilePanels();
-  syncHash(true);
   renderAll(true);
+  syncHash(true);
 }
 
 function openMobileDesk() {
@@ -1068,16 +1082,18 @@ function openMobileDesk() {
   }
 }
 function closeMobileDesk(fromPopState = false) {
-  if (isMobileLayout() && !fromPopState && history.state?.shNav && (history.state.mobileDeskOpen || history.state.mobileRailOpen)) {
+  if (isMobileLayout() && !fromPopState && history.state?.shNav && (history.state.navDepth || 0) > 0 && (history.state.mobileDeskOpen || history.state.mobileRailOpen)) {
     history.back();
     return;
   }
   ui.mobileDeskOpen = false;
   ui.mobileRailOpen = false;
   applyMobilePanels();
+  if (isMobileLayout() && !fromPopState) syncHash(false);
 }
 function openMobileRail() {
   if (isMobileLayout() && !ui.mobileRailOpen) {
+    saveCurrentHistoryState();
     ui.mobileRailOpen = true;
     applyMobilePanels();
     syncHash(true);
@@ -1085,12 +1101,13 @@ function openMobileRail() {
 }
 function closeMobileRail(fromPopState = false) {
   if (!ui.mobileRailOpen) return;
-  if (isMobileLayout() && !fromPopState && history.state?.shNav && history.state.mobileRailOpen) {
+  if (isMobileLayout() && !fromPopState && history.state?.shNav && (history.state.navDepth || 0) > 0 && history.state.mobileRailOpen) {
     history.back();
     return;
   }
   ui.mobileRailOpen = false;
   applyMobilePanels();
+  if (isMobileLayout() && !fromPopState) syncHash(false);
 }
 
 /* Render Pane 1: Left Rail */
@@ -1219,6 +1236,9 @@ function renderList(scrollActiveIntoView = false) {
   const toolbar = document.getElementById('listToolbar');
   const banner = document.getElementById('extraBanner');
   const scroll = document.getElementById('listScroll');
+  const listKey = `${ui.view}|${ui.chapterKey}|${ui.clauseFilter}|${ui.formulaCat}|${ui.herbFilter}|${ui.formulaFilter}|${ui.refCat}`;
+  const prevScrollTop = scroll.scrollTop;
+  const sameList = (listKey === lastRenderedListKey);
   banner.innerHTML = '';
 
   if (ui.view === 'clauses') {
@@ -1275,11 +1295,12 @@ function renderList(scrollActiveIntoView = false) {
 
     scroll.querySelectorAll('.clause-item').forEach(card => {
       card.onclick = () => {
+        saveCurrentHistoryState();
         ui.selectedClauseId = card.dataset.cid;
         openMobileDesk();
-        syncHash(true);
         renderList(false);
         renderDesk();
+        syncHash(true);
       };
     });
     scroll.querySelectorAll('[data-quick-f]').forEach(chip => {
@@ -1338,11 +1359,12 @@ function renderList(scrollActiveIntoView = false) {
 
     scroll.querySelectorAll('.formula-card').forEach(card => {
       card.onclick = () => {
+        saveCurrentHistoryState();
         ui.selectedFormulaId = card.dataset.fid;
         openMobileDesk();
-        syncHash(true);
         renderList(false);
         renderDesk();
+        syncHash(true);
       };
     });
   } else {
@@ -1367,18 +1389,24 @@ function renderList(scrollActiveIntoView = false) {
     `).join('');
     scroll.querySelectorAll('[data-rid]').forEach(card => {
       card.onclick = () => {
+        saveCurrentHistoryState();
         ui.selectedRefId = card.dataset.rid;
         openMobileDesk();
-        syncHash(true);
         renderList(false);
         renderDesk();
+        syncHash(true);
       };
     });
   }
 
+  lastRenderedListKey = listKey;
   if (scrollActiveIntoView) {
     const activeEl = scroll.querySelector('.active');
     if (activeEl) activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else if (sameList) {
+    scroll.scrollTop = prevScrollTop;
+  } else {
+    scroll.scrollTop = 0;
   }
 }
 
@@ -1690,24 +1718,26 @@ document.querySelectorAll('.view-tab').forEach(btn => {
   btn.onclick = () => {
     const nextView = btn.dataset.view;
     if (isMobileLayout() && ui.view === nextView && !ui.mobileDeskOpen && !ui.mobileRailOpen) return;
+    saveCurrentHistoryState();
     ui.view = nextView;
     ui.mobileDeskOpen = false;
     ui.mobileRailOpen = false;
     applyMobilePanels();
-    syncHash(true);
     renderAll(false);
+    syncHash(true);
   };
 });
 
 document.getElementById('brandHome').onclick = () => {
+  saveCurrentHistoryState();
   ui.view = 'clauses';
   ui.chapterKey = 'ALL';
   ui.clauseFilter = 'all';
   ui.mobileDeskOpen = false;
   ui.mobileRailOpen = false;
   applyMobilePanels();
-  syncHash(isMobileLayout());
   renderAll(false);
+  syncHash(isMobileLayout());
 };
 
 document.getElementById('backJumpBtn').onclick = () => {
@@ -1761,16 +1791,23 @@ window.addEventListener('popstate', e => {
     ui.selectedRefId = st.selectedRefId;
     ui.mobileDeskOpen = Boolean(st.mobileDeskOpen);
     ui.mobileRailOpen = Boolean(st.mobileRailOpen);
+    ui.navDepth = typeof st.navDepth === 'number' ? st.navDepth : 0;
     ui.jumpStack = Array.isArray(st.jumpStack) ? st.jumpStack.map(x => ({ ...x })) : [];
     applyMobilePanels();
     renderAll(false);
     if (typeof st.listScrollTop === 'number') {
       const listEl = document.getElementById('listScroll');
-      if (listEl) listEl.scrollTop = st.listScrollTop;
+      if (listEl) {
+        listEl.scrollTop = st.listScrollTop;
+        requestAnimationFrame(() => {
+          if (listEl) listEl.scrollTop = st.listScrollTop;
+        });
+      }
     }
   } else if (isMobileLayout() && (ui.mobileDeskOpen || ui.mobileRailOpen)) {
     ui.mobileDeskOpen = false;
     ui.mobileRailOpen = false;
+    ui.navDepth = 0;
     applyMobilePanels();
   }
 });
