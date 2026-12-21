@@ -1171,16 +1171,14 @@ function renderList(scrollActiveIntoView = false) {
       const linked = c.formulaIds.map(id => formulaMap.get(id)).filter(Boolean);
       html += `
         <article class="clause-item ${c.id === ui.selectedClauseId ? 'active' : ''} ${c.isSummary ? 'summary' : ''}" data-cid="${c.id}">
-          <div class="clause-meta">
-            <span class="clause-num">
-              条 ${String(c.index).padStart(3, '0')}
-            </span>
+          ${(c.isSummary || c.hasTable || c.note) ? `<div class="clause-meta">
+            <span class="clause-num"></span>
             <div class="clause-flags">
               ${c.isSummary ? '<span class="mini-tag sum">提要/总结</span>' : ''}
               ${c.hasTable ? '<span class="mini-tag tbl">鉴别表</span>' : ''}
               ${c.note ? `<span class="mini-tag">笔记</span>` : ''}
             </div>
-          </div>
+          </div>` : ''}
           <div class="clause-text">${formatInline(c.title, { linkFormulas: false })}</div>
           ${linked.length ? `<div class="clause-formulas">${linked.map(f => `<span class="f-chip" data-quick-f="${f.id}">${esc(f.name)}</span>`).join('')}</div>` : ''}
         </article>
@@ -1316,8 +1314,8 @@ function renderDesk() {
         <div class="desk-crumb">
           <div class="crumb-path">
             <button class="icon-btn mobile-close-desk" id="closeDeskBtn">← 列表</button>
-            <span class="crumb-pill clause">条 ${String(c.index).padStart(3, '0')}</span>
-            <span>${esc(c.meridian)} › ${esc(c.chapter)}${c.group ? ' › ' + esc(c.group) : ''}</span>
+            <span class="crumb-pill clause">${esc(c.group || c.chapter)}</span>
+            <span>${esc(c.meridian)} › ${esc(c.chapter)}</span>
           </div>
           <div class="desk-nav">
             <button class="nav-step" id="prevItem" ${prev ? '' : 'disabled'}>← 上一条</button>
@@ -1412,7 +1410,7 @@ function renderDesk() {
           ${linkedClauses.map(c => `
             <div class="bridge-clause" data-jump-clause="${c.id}">
               <div class="bc-top">
-                <span>条 ${String(c.index).padStart(3, '0')} · ${esc(c.chapter)}${c.group ? ' · ' + esc(c.group) : ''}</span>
+                <span>${esc(c.chapter)}${c.group ? ' · ' + esc(c.group) : ''}</span>
                 <span class="bc-go">条辨 →</span>
               </div>
               <div class="bc-text">${formatInline(c.title, { linkFormulas: false })}</div>
@@ -1572,10 +1570,10 @@ function runSearch(q) {
     html += `<div class="sp-group">条辨 (${cHits.length})</div>`;
     html += cHits.map(c => `
       <div class="sp-item" data-sc="${c.id}">
-        <span class="sp-badge c">条 ${String(c.index).padStart(3, '0')}</span>
+        <span class="sp-badge c">${esc(c.group || '条辨')}</span>
         <div class="sp-text">
           <div class="sp-title">${formatInline(c.title, { linkFormulas: false })}</div>
-          <div class="sp-sub">${esc(c.chapter)}${c.group ? ' · ' + esc(c.group) : ''}</div>
+          <div class="sp-sub">${esc(c.chapter)}</div>
         </div>
       </div>
     `).join('');
