@@ -755,6 +755,8 @@ const ui = {
   selectedFormulaId: null,
   selectedRefId: null,
   herbsExpanded: false,
+  mobileDeskOpen: false,
+  mobileRailOpen: false,
   jumpStack: [],              // { view, id, label }
 };
 
@@ -960,6 +962,57 @@ function pushJumpHistory(label) {
   if (ui.jumpStack.length > 15) ui.jumpStack.shift();
 }
 
+function isMobileLayout() {
+  return window.innerWidth <= 860;
+}
+
+function getCurrentSelectedId() {
+  return ui.view === 'clauses' ? ui.selectedClauseId : ui.view === 'formulas' ? ui.selectedFormulaId : ui.selectedRefId;
+}
+
+function buildNavSnapshot() {
+  return {
+    shNav: true,
+    view: ui.view,
+    chapterKey: ui.chapterKey,
+    formulaCat: ui.formulaCat,
+    refCat: ui.refCat,
+    clauseFilter: ui.clauseFilter,
+    formulaFilter: ui.formulaFilter,
+    herbFilter: ui.herbFilter,
+    selectedClauseId: ui.selectedClauseId,
+    selectedFormulaId: ui.selectedFormulaId,
+    selectedRefId: ui.selectedRefId,
+    mobileDeskOpen: ui.mobileDeskOpen,
+    mobileRailOpen: ui.mobileRailOpen,
+    jumpStack: ui.jumpStack.map(x => ({ ...x })),
+  };
+}
+
+function applyMobilePanels() {
+  const desk = document.getElementById('desk');
+  const rail = document.getElementById('rail');
+  if (!isMobileLayout()) {
+    ui.mobileDeskOpen = false;
+    ui.mobileRailOpen = false;
+  }
+  desk.classList.toggle('mobile-open', ui.mobileDeskOpen);
+  rail.classList.toggle('mobile-open', ui.mobileRailOpen);
+}
+
+function syncHash(push = false) {
+  const id = getCurrentSelectedId();
+  const hash = (isMobileLayout() && !ui.mobileDeskOpen)
+    ? `#${ui.view}`
+    : (id ? `#${ui.view}/${id}` : `#${ui.view}`);
+  const snap = buildNavSnapshot();
+  if (push && isMobileLayout()) {
+    history.pushState(snap, '', hash);
+  } else {
+    history.replaceState(snap, '', hash);
+  }
+}
+
 function jumpToFormula(formulaId, recordBack = true) {
   if (!formulaMap.has(formulaId)) return;
   if (recordBack && ui.view !== 'formulas') {
@@ -970,8 +1023,10 @@ function jumpToFormula(formulaId, recordBack = true) {
   ui.formulaFilter = 'all';
   ui.herbFilter = '';
   ui.selectedFormulaId = formulaId;
-  openMobileDesk();
-  syncHash();
+  ui.mobileRailOpen = false;
+  ui.mobileDeskOpen = isMobileLayout();
+  applyMobilePanels();
+  syncHash(true);
   renderAll(true);
 }
 
@@ -980,13 +1035,14 @@ function jumpToClause(clauseId, recordBack = true) {
   if (recordBack && ui.view !== 'clauses') {
     pushJumpHistory(ui.view === 'formulas' ? '返回汤方' : '返回速查');
   }
-  const c = clauseMap.get(clauseId);
   ui.view = 'clauses';
   ui.chapterKey = 'ALL';
   ui.clauseFilter = 'all';
   ui.selectedClauseId = clauseId;
-  openMobileDesk();
-  syncHash();
+  ui.mobileRailOpen = false;
+  ui.mobileDeskOpen = isMobileLayout();
+  applyMobilePanels();
+  syncHash(true);
   renderAll(true);
 }
 
@@ -995,23 +1051,44 @@ function jumpToRef(refId) {
   ui.view = 'refs';
   ui.refCat = 'ALL';
   ui.selectedRefId = refId;
-  openMobileDesk();
-  syncHash();
+  ui.mobileRailOpen = false;
+  ui.mobileDeskOpen = isMobileLayout();
+  applyMobilePanels();
+  syncHash(true);
   renderAll(true);
 }
 
 function openMobileDesk() {
-  if (window.innerWidth <= 860) {
-    document.getElementById('desk').classList.add('mobile-open');
+  if (isMobileLayout()) {
+    ui.mobileDeskOpen = true;
+    ui.mobileRailOpen = false;
+    applyMobilePanels();
   }
 }
-function closeMobileDesk() {
-  document.getElementById('desk').classList.remove('mobile-open');
+function closeMobileDesk(fromPopState = false) {
+  if (isMobileLayout() && !fromPopState && history.state?.shNav && (history.state.mobileDeskOpen || history.state.mobileRailOpen)) {
+    history.back();
+    return;
+  }
+  ui.mobileDeskOpen = false;
+  ui.mobileRailOpen = false;
+  applyMobilePanels();
 }
-
-function syncHash() {
-  const id = ui.view === 'clauses' ? ui.selectedClauseId : ui.view === 'formulas' ? ui.selectedFormulaId : ui.selectedRefId;
-  if (id) history.replaceState(null, '', `#${ui.view}/${id}`);
+function openMobileRail() {
+  if (isMobileLayout() && !ui.mobileRailOpen) {
+    ui.mobileRailOpen = true;
+    applyMobilePanels();
+    syncHash(true);
+  }
+}
+function closeMobileRail(fromPopState = false) {
+  if (!ui.mobileRailOpen) return;
+  if (isMobileLayout() && !fromPopState && history.state?.shNav && history.state.mobileRailOpen) {
+    history.back();
+    return;
+  }
+  ui.mobileRailOpen = false;
+  applyMobilePanels();
 }
 
 /* Render Pane 1: Left Rail */
@@ -1085,28 +1162,36 @@ function renderRail() {
   el.querySelectorAll('[data-chap]').forEach(btn => {
     btn.onclick = () => {
       ui.chapterKey = btn.dataset.chap;
-      document.getElementById('rail').classList.remove('mobile-open');
+      ui.mobileRailOpen = false;
+      applyMobilePanels();
+      syncHash(false);
       renderAll(false);
     };
   });
   el.querySelectorAll('[data-fcat]').forEach(btn => {
     btn.onclick = () => {
       ui.formulaCat = btn.dataset.fcat;
-      document.getElementById('rail').classList.remove('mobile-open');
+      ui.mobileRailOpen = false;
+      applyMobilePanels();
+      syncHash(false);
       renderAll(false);
     };
   });
   el.querySelectorAll('[data-herb]').forEach(btn => {
     btn.onclick = () => {
       ui.herbFilter = ui.herbFilter === btn.dataset.herb ? '' : btn.dataset.herb;
-      document.getElementById('rail').classList.remove('mobile-open');
+      ui.mobileRailOpen = false;
+      applyMobilePanels();
+      syncHash(false);
       renderAll(false);
     };
   });
   el.querySelectorAll('[data-rcat]').forEach(btn => {
     btn.onclick = () => {
       ui.refCat = btn.dataset.rcat;
-      document.getElementById('rail').classList.remove('mobile-open');
+      ui.mobileRailOpen = false;
+      applyMobilePanels();
+      syncHash(false);
       renderAll(false);
     };
   });
@@ -1190,7 +1275,7 @@ function renderList(scrollActiveIntoView = false) {
       card.onclick = () => {
         ui.selectedClauseId = card.dataset.cid;
         openMobileDesk();
-        syncHash();
+        syncHash(true);
         renderList(false);
         renderDesk();
       };
@@ -1253,7 +1338,7 @@ function renderList(scrollActiveIntoView = false) {
       card.onclick = () => {
         ui.selectedFormulaId = card.dataset.fid;
         openMobileDesk();
-        syncHash();
+        syncHash(true);
         renderList(false);
         renderDesk();
       };
@@ -1282,7 +1367,7 @@ function renderList(scrollActiveIntoView = false) {
       card.onclick = () => {
         ui.selectedRefId = card.dataset.rid;
         openMobileDesk();
-        syncHash();
+        syncHash(true);
         renderList(false);
         renderDesk();
       };
@@ -1452,7 +1537,7 @@ function renderDesk() {
       </div>
     `;
     const closeBtn = document.getElementById('closeDeskBtn');
-    if (closeBtn) closeBtn.onclick = closeMobileDesk;
+    if (closeBtn) closeBtn.onclick = () => closeMobileDesk(false);
     bindInlineJumps(inner);
   }
 }
@@ -1469,7 +1554,7 @@ function bindInlineJumps(root) {
 function bindDeskCommon(itemId, copyText, prevId, nextId, kind) {
   const inner = document.getElementById('deskInner');
   const closeBtn = document.getElementById('closeDeskBtn');
-  if (closeBtn) closeBtn.onclick = closeMobileDesk;
+  if (closeBtn) closeBtn.onclick = () => closeMobileDesk(false);
 
   const copyBtn = document.getElementById('copyBtn');
   if (copyBtn) {
@@ -1601,9 +1686,13 @@ function runSearch(q) {
 /* Events */
 document.querySelectorAll('.view-tab').forEach(btn => {
   btn.onclick = () => {
-    ui.view = btn.dataset.view;
-    closeMobileDesk();
-    syncHash();
+    const nextView = btn.dataset.view;
+    if (isMobileLayout() && ui.view === nextView && !ui.mobileDeskOpen && !ui.mobileRailOpen) return;
+    ui.view = nextView;
+    ui.mobileDeskOpen = false;
+    ui.mobileRailOpen = false;
+    applyMobilePanels();
+    syncHash(true);
     renderAll(false);
   };
 });
@@ -1612,18 +1701,25 @@ document.getElementById('brandHome').onclick = () => {
   ui.view = 'clauses';
   ui.chapterKey = 'ALL';
   ui.clauseFilter = 'all';
-  closeMobileDesk();
+  ui.mobileDeskOpen = false;
+  ui.mobileRailOpen = false;
+  applyMobilePanels();
+  syncHash(isMobileLayout());
   renderAll(false);
 };
 
 document.getElementById('backJumpBtn').onclick = () => {
+  if (isMobileLayout() && history.state?.shNav) {
+    history.back();
+    return;
+  }
   const prev = ui.jumpStack.pop();
   if (!prev) return;
   ui.view = prev.view;
   if (prev.view === 'clauses') ui.selectedClauseId = prev.id;
   else if (prev.view === 'formulas') ui.selectedFormulaId = prev.id;
   else ui.selectedRefId = prev.id;
-  syncHash();
+  syncHash(false);
   renderAll(true);
 };
 
@@ -1633,7 +1729,8 @@ document.getElementById('themeBtn').onclick = () => {
 };
 
 document.getElementById('mobileMenuBtn').onclick = () => {
-  document.getElementById('rail').classList.toggle('mobile-open');
+  if (ui.mobileRailOpen) closeMobileRail(false);
+  else openMobileRail();
 };
 
 const searchInput = document.getElementById('globalSearch');
@@ -1641,10 +1738,61 @@ searchInput.addEventListener('input', e => runSearch(e.target.value));
 searchInput.addEventListener('focus', e => { if (e.target.value.trim()) runSearch(e.target.value); });
 document.addEventListener('click', e => {
   if (!e.target.closest('.search-box')) document.getElementById('searchPop').classList.remove('open');
-  if (window.innerWidth <= 860 && !e.target.closest('.rail') && !e.target.closest('#mobileMenuBtn')) {
-    document.getElementById('rail').classList.remove('mobile-open');
+  if (isMobileLayout() && ui.mobileRailOpen && !e.target.closest('.rail') && !e.target.closest('#mobileMenuBtn')) {
+    closeMobileRail(false);
   }
 });
+
+/* Browser Back / Swipe Back on Mobile */
+window.addEventListener('popstate', e => {
+  const st = e.state;
+  if (st && st.shNav) {
+    ui.view = st.view;
+    ui.chapterKey = st.chapterKey;
+    ui.formulaCat = st.formulaCat;
+    ui.refCat = st.refCat;
+    ui.clauseFilter = st.clauseFilter;
+    ui.formulaFilter = st.formulaFilter;
+    ui.herbFilter = st.herbFilter;
+    ui.selectedClauseId = st.selectedClauseId;
+    ui.selectedFormulaId = st.selectedFormulaId;
+    ui.selectedRefId = st.selectedRefId;
+    ui.mobileDeskOpen = Boolean(st.mobileDeskOpen);
+    ui.mobileRailOpen = Boolean(st.mobileRailOpen);
+    ui.jumpStack = Array.isArray(st.jumpStack) ? st.jumpStack.map(x => ({ ...x })) : [];
+    applyMobilePanels();
+    renderAll(true);
+  } else if (isMobileLayout() && (ui.mobileDeskOpen || ui.mobileRailOpen)) {
+    ui.mobileDeskOpen = false;
+    ui.mobileRailOpen = false;
+    applyMobilePanels();
+  }
+});
+
+/* Edge-swipe back inside mobile detail desk */
+(() => {
+  const deskEl = document.getElementById('desk');
+  let startX = 0, startY = 0, tracking = false;
+  deskEl.addEventListener('touchstart', e => {
+    if (!isMobileLayout() || !ui.mobileDeskOpen || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (t.clientX <= 36) {
+      startX = t.clientX;
+      startY = t.clientY;
+      tracking = true;
+    }
+  }, { passive: true });
+  deskEl.addEventListener('touchend', e => {
+    if (!tracking) return;
+    tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - startX;
+    const dy = Math.abs(t.clientY - startY);
+    if (dx > 72 && dy < 56) {
+      closeMobileDesk(false);
+    }
+  }, { passive: true });
+})();
 
 /* Keyboard Shortcuts */
 document.addEventListener('keydown', e => {
@@ -1677,9 +1825,25 @@ function applyInitialHash() {
   const h = location.hash.replace(/^#/, '');
   if (!h) return;
   const [v, id] = h.split('/');
-  if (v === 'clauses' && clauseMap.has(id)) { ui.view = 'clauses'; ui.selectedClauseId = id; }
-  else if (v === 'formulas' && formulaMap.has(id)) { ui.view = 'formulas'; ui.selectedFormulaId = id; }
-  else if (v === 'refs' && refMap.has(id)) { ui.view = 'refs'; ui.selectedRefId = id; }
+  if (v === 'clauses') {
+    ui.view = 'clauses';
+    if (id && clauseMap.has(id)) {
+      ui.selectedClauseId = id;
+      ui.mobileDeskOpen = isMobileLayout();
+    }
+  } else if (v === 'formulas') {
+    ui.view = 'formulas';
+    if (id && formulaMap.has(id)) {
+      ui.selectedFormulaId = id;
+      ui.mobileDeskOpen = isMobileLayout();
+    }
+  } else if (v === 'refs') {
+    ui.view = 'refs';
+    if (id && refMap.has(id)) {
+      ui.selectedRefId = id;
+      ui.mobileDeskOpen = isMobileLayout();
+    }
+  }
 }
 
 fetch('./shanghan-data.json')
@@ -1702,6 +1866,8 @@ fetch('./shanghan-data.json')
     ui.selectedFormulaId = DB.formulas[0]?.id || null;
     ui.selectedRefId = DB.references[0]?.id || null;
     applyInitialHash();
+    applyMobilePanels();
+    syncHash(false);
     renderAll(false);
   })
   .catch(() => {
