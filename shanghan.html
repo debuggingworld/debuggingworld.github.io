@@ -191,6 +191,7 @@
     .icon-btn:hover { border-color: var(--border-strong); color: var(--ink); background: var(--bg-hover); }
     .icon-btn.back-btn { border-color: var(--cinnabar-border); color: var(--cinnabar); background: var(--cinnabar-soft); font-weight: 500; }
     .mobile-menu-btn { display: none; }
+    .mobile-search-btn { display: none; }
 
     /* 3-Pane Workspace */
     .workspace {
@@ -310,23 +311,15 @@
       background: var(--bg); border-color: var(--cinnabar-border);
       box-shadow: var(--shadow-sm), inset 3px 0 0 var(--cinnabar);
     }
-    .clause-item.summary { background: color-mix(in srgb, var(--amber-soft) 45%, transparent); }
-    .clause-item.summary.active { border-color: var(--cinnabar-border); }
     .clause-meta {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-bottom: 5px;
     }
-    .clause-num {
-      font-family: var(--mono); font-size: 11px; color: var(--ink-3);
-      font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .clause-flags { display: flex; align-items: center; gap: 5px; }
     .mini-tag {
       font-size: 10.5px; padding: 1px 6px; border-radius: 5px;
       background: var(--bg-subtle); color: var(--ink-3);
     }
     .mini-tag.tbl { background: var(--amber-soft); color: var(--amber); }
-    .mini-tag.sum { background: var(--cinnabar-soft); color: var(--cinnabar); font-weight: 600; }
     .clause-text {
       font-family: var(--serif); font-size: 15.5px; line-height: 1.72;
       color: var(--ink); letter-spacing: 0.01em;
@@ -340,6 +333,11 @@
       font-weight: 500; transition: all 0.14s;
     }
     .f-chip:hover { border-color: var(--jade-border); }
+    .note-flag {
+      font-size: 11.5px; padding: 2px 8px; border-radius: 6px;
+      background: var(--bg-subtle); color: var(--ink-3); border: 1px solid transparent;
+      font-weight: 500; margin-left: auto; flex-shrink: 0;
+    }
 
     /* Formula Card (Apothecary Index Item) */
     .formula-grid {
@@ -366,6 +364,10 @@
     .fc-herb {
       font-size: 11px; padding: 1px 6px; border-radius: 4px;
       background: var(--bg-elev); border: 1px solid var(--border); color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .fc-herb.more {
+      color: var(--jade); background: var(--jade-soft); border-color: transparent; font-weight: 600;
     }
     .fc-foot {
       margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border);
@@ -600,6 +602,7 @@
 
     /* Mobile Drawer / Responsive */
     .mobile-close-desk { display: none; }
+    .mobile-fast-rail { display: none; }
     @media (max-width: 1080px) {
       .workspace { grid-template-columns: 200px minmax(290px, 44%) minmax(0, 1fr); }
     }
@@ -609,6 +612,7 @@
         flex-wrap: wrap;
         gap: 8px 8px;
         padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
+        border-bottom: 0;
       }
       .mobile-menu-btn { order: 1; height: 32px; padding: 0 9px; font-size: 12px; }
       .brand { order: 2; gap: 7px; margin-right: auto; }
@@ -629,13 +633,18 @@
         font-size: 12.5px;
       }
       .tab-cnt { font-size: 10.5px; }
+      .mobile-search-btn { display: inline-flex; }
+      /* 折叠搜索框：默认隐藏，点击图标后以浮层展开 */
       .search-box {
         order: 5;
-        flex: 1 1 100%;
+        flex: none;
+        width: 100%;
         max-width: none;
         margin-left: 0;
+        display: none;
       }
-      .search-input { height: 34px; font-size: 13px; padding-right: 12px; }
+      .search-box.expanded { display: block; }
+      .search-input { height: 36px; font-size: 13px; padding-right: 12px; }
       .search-kbd { display: none; }
       .search-pop {
         position: absolute;
@@ -646,10 +655,77 @@
 
       .mobile-menu-btn { display: inline-flex; }
       .workspace { grid-template-columns: minmax(0, 1fr); }
-      .list-pane { border-right: 0; }
+      .list-pane { border-right: 0; position: relative; }
       .list-toolbar { padding: 10px 14px; }
-      .list-scroll { padding: 8px 10px calc(24px + env(safe-area-inset-bottom)); }
+      .list-scroll {
+        padding: 8px 26px calc(24px + env(safe-area-inset-bottom)) 10px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .list-scroll::-webkit-scrollbar { display: none; }
       .formula-grid { grid-template-columns: 1fr; }
+
+      /* Mobile Fast Scroll Thumb / Scrubber */
+      .mobile-fast-rail {
+        display: none;
+        position: absolute;
+        right: 2px;
+        top: 64px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        width: 24px;
+        z-index: 25;
+        touch-action: none;
+        user-select: none;
+      }
+      .mobile-fast-rail.visible { display: block; }
+      .mobile-fast-track {
+        position: absolute;
+        right: 7px;
+        top: 4px;
+        bottom: 4px;
+        width: 3px;
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--border-strong) 45%, transparent);
+      }
+      .mobile-fast-thumb {
+        position: absolute;
+        right: 3px;
+        top: 0;
+        width: 11px;
+        min-height: 34px;
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--ink-3) 55%, transparent);
+        border: 1px solid color-mix(in srgb, var(--bg-elev) 85%, transparent);
+        transition: background 0.15s, width 0.15s, right 0.15s;
+      }
+      .mobile-fast-rail.dragging .mobile-fast-thumb {
+        width: 14px;
+        right: 2px;
+        background: var(--cinnabar);
+      }
+      .mobile-fast-rail.jade.dragging .mobile-fast-thumb {
+        background: var(--jade);
+      }
+      .mobile-fast-tip {
+        display: none;
+        position: absolute;
+        right: 28px;
+        transform: translateY(-50%);
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--bg-elev);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: var(--shadow-md);
+        pointer-events: none;
+      }
+      .mobile-fast-rail.dragging .mobile-fast-tip { display: block; }
 
       .rail {
         position: fixed; left: 0; top: 0; bottom: 0; width: min(82vw, 280px);
@@ -706,6 +782,9 @@
 
     <div class="top-actions">
       <button class="icon-btn back-btn" id="backJumpBtn" style="display:none;">← 返回</button>
+      <button class="icon-btn mobile-search-btn" id="mobileSearchBtn" title="搜索" aria-label="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      </button>
       <button class="icon-btn" id="themeBtn" title="切换深浅色">夜读</button>
     </div>
   </header>
@@ -721,6 +800,11 @@
       <div class="list-toolbar" id="listToolbar"></div>
       <div id="extraBanner"></div>
       <div class="list-scroll" id="listScroll"></div>
+      <div class="mobile-fast-rail" id="mobileFastRail" aria-hidden="true">
+        <div class="mobile-fast-track"></div>
+        <div class="mobile-fast-thumb" id="mobileFastThumb"></div>
+        <div class="mobile-fast-tip" id="mobileFastTip"></div>
+      </div>
     </section>
 
     <!-- Pane 3: Right Study Desk -->
@@ -1232,6 +1316,49 @@ function renderRail() {
 }
 
 /* Render Pane 2: Center List */
+function clampFormulaHerbs() {
+  const maxLines = isMobileLayout() ? 1 : 2;
+  document.querySelectorAll('.formula-card .fc-herbs').forEach(box => {
+    const existingMore = box.querySelector('.fc-herb.more');
+    if (existingMore) existingMore.remove();
+    const tags = Array.from(box.querySelectorAll('.fc-herb'));
+    tags.forEach(t => { t.style.display = ''; });
+    if (tags.length <= 1) return;
+
+    // Group tags into visual rows using offsetTop
+    const rowTops = [];
+    for (const tag of tags) {
+      const top = tag.offsetTop;
+      if (!rowTops.length || Math.abs(top - rowTops[rowTops.length - 1]) > 4) {
+        rowTops.push(top);
+      }
+    }
+    if (rowTops.length <= maxLines) return;
+
+    const cutoffTop = rowTops[maxLines - 1];
+    let lastVisibleIdx = -1;
+    for (let i = 0; i < tags.length; i++) {
+      if (tags[i].offsetTop <= cutoffTop + 4) lastVisibleIdx = i;
+    }
+    if (lastVisibleIdx >= tags.length - 1) return;
+
+    // Hide overflow tags, append +N badge, and pop back if +N wraps onto an extra line
+    const more = document.createElement('span');
+    more.className = 'fc-herb more';
+    box.appendChild(more);
+
+    let keep = lastVisibleIdx + 1;
+    while (keep > 0) {
+      for (let i = 0; i < tags.length; i++) {
+        tags[i].style.display = i < keep ? '' : 'none';
+      }
+      more.textContent = `+${tags.length - keep}`;
+      if (more.offsetTop <= cutoffTop + 4) break;
+      keep--;
+    }
+  });
+}
+
 function renderList(scrollActiveIntoView = false) {
   const toolbar = document.getElementById('listToolbar');
   const banner = document.getElementById('extraBanner');
@@ -1276,18 +1403,15 @@ function renderList(scrollActiveIntoView = false) {
         html += `<div class="stream-group">${esc(grpLabel)}</div>`;
       }
       const linked = c.formulaIds.map(id => formulaMap.get(id)).filter(Boolean);
+      const hasNote = Boolean(c.note || (c.subNotes && c.subNotes.length));
+      const chips = [
+        ...linked.map(f => `<span class="f-chip" data-quick-f="${f.id}">${esc(f.name)}</span>`),
+        ...(hasNote ? ['<span class="note-flag">笔记</span>'] : []),
+      ].join('');
       html += `
-        <article class="clause-item ${c.id === ui.selectedClauseId ? 'active' : ''} ${c.isSummary ? 'summary' : ''}" data-cid="${c.id}">
-          ${(c.isSummary || c.hasTable || c.note) ? `<div class="clause-meta">
-            <span class="clause-num"></span>
-            <div class="clause-flags">
-              ${c.isSummary ? '<span class="mini-tag sum">提要/总结</span>' : ''}
-              ${c.hasTable ? '<span class="mini-tag tbl">鉴别表</span>' : ''}
-              ${c.note ? `<span class="mini-tag">笔记</span>` : ''}
-            </div>
-          </div>` : ''}
+        <article class="clause-item ${c.id === ui.selectedClauseId ? 'active' : ''}" data-cid="${c.id}">
           <div class="clause-text">${formatInline(c.title, { linkFormulas: false })}</div>
-          ${linked.length ? `<div class="clause-formulas">${linked.map(f => `<span class="f-chip" data-quick-f="${f.id}">${esc(f.name)}</span>`).join('')}</div>` : ''}
+          ${chips ? `<div class="clause-formulas">${chips}</div>` : ''}
         </article>
       `;
     }
@@ -1297,8 +1421,9 @@ function renderList(scrollActiveIntoView = false) {
       card.onclick = () => {
         saveCurrentHistoryState();
         ui.selectedClauseId = card.dataset.cid;
-        openMobileDesk();
         renderList(false);
+        saveCurrentHistoryState();
+        openMobileDesk();
         renderDesk();
         syncHash(true);
       };
@@ -1341,14 +1466,13 @@ function renderList(scrollActiveIntoView = false) {
     }
 
     scroll.innerHTML = `<div class="formula-grid">${items.map(f => {
-      const previewHerbs = f.ingredients.slice(0, 5);
       return `
         <article class="formula-card ${f.id === ui.selectedFormulaId ? 'active' : ''}" data-fid="${f.id}">
           <div class="fc-top">
             <div class="fc-name">${esc(f.name)}</div>
             <span class="fc-cat">${esc(f.category.split(' · ')[0])}</span>
           </div>
-          ${previewHerbs.length ? `<div class="fc-herbs">${previewHerbs.map(h => `<span class="fc-herb">${esc(h.name)}</span>`).join('')}${f.ingredients.length > 5 ? `<span class="fc-herb">+${f.ingredients.length - 5}</span>` : ''}</div>` : `<div style="font-size:12px;color:var(--ink-3)">点开查看方解与临证笔记</div>`}
+          ${f.ingredients.length ? `<div class="fc-herbs">${f.ingredients.map(h => `<span class="fc-herb">${esc(h.name)}</span>`).join('')}</div>` : `<div style="font-size:12px;color:var(--ink-3)">点开查看方解与临证笔记</div>`}
           <div class="fc-foot">
             <span class="fc-link-cnt">${f.clauseIds.length} 条关联条辨</span>
             <span>${f.hasTable ? '含鉴别表' : (f.variations.length ? `${f.variations.length}项加减` : (f.note ? '含笔记' : '暂无笔记'))}</span>
@@ -1357,12 +1481,15 @@ function renderList(scrollActiveIntoView = false) {
       `;
     }).join('')}</div>`;
 
+    clampFormulaHerbs();
+
     scroll.querySelectorAll('.formula-card').forEach(card => {
       card.onclick = () => {
         saveCurrentHistoryState();
         ui.selectedFormulaId = card.dataset.fid;
-        openMobileDesk();
         renderList(false);
+        saveCurrentHistoryState();
+        openMobileDesk();
         renderDesk();
         syncHash(true);
       };
@@ -1391,8 +1518,9 @@ function renderList(scrollActiveIntoView = false) {
       card.onclick = () => {
         saveCurrentHistoryState();
         ui.selectedRefId = card.dataset.rid;
-        openMobileDesk();
         renderList(false);
+        saveCurrentHistoryState();
+        openMobileDesk();
         renderDesk();
         syncHash(true);
       };
@@ -1408,7 +1536,106 @@ function renderList(scrollActiveIntoView = false) {
   } else {
     scroll.scrollTop = 0;
   }
+  updateMobileFastRail();
 }
+
+/* Mobile Fast Scroll Thumb Logic */
+function updateMobileFastRail() {
+  const rail = document.getElementById('mobileFastRail');
+  const thumb = document.getElementById('mobileFastThumb');
+  const scroll = document.getElementById('listScroll');
+  const toolbar = document.getElementById('listToolbar');
+  const banner = document.getElementById('extraBanner');
+  if (!rail || !thumb || !scroll) return;
+  if (!isMobileLayout() || (ui.view !== 'clauses' && ui.view !== 'formulas')) {
+    rail.classList.remove('visible');
+    return;
+  }
+  const maxScroll = scroll.scrollHeight - scroll.clientHeight;
+  if (maxScroll <= 120) {
+    rail.classList.remove('visible');
+    return;
+  }
+  const topOffset = (toolbar ? toolbar.offsetHeight : 0) + (banner ? banner.offsetHeight : 0) + 6;
+  rail.style.top = topOffset + 'px';
+  rail.classList.toggle('jade', ui.view === 'formulas');
+  rail.classList.add('visible');
+
+  const railH = rail.clientHeight;
+  const ratio = scroll.clientHeight / scroll.scrollHeight;
+  const thumbH = Math.max(36, Math.min(84, Math.round(railH * ratio)));
+  const maxTop = Math.max(1, railH - thumbH);
+  const progress = Math.min(1, Math.max(0, scroll.scrollTop / maxScroll));
+  const thumbTop = Math.round(progress * maxTop);
+  thumb.style.height = thumbH + 'px';
+  thumb.style.top = thumbTop + 'px';
+}
+
+function getMobileFastLabel(progress) {
+  const scroll = document.getElementById('listScroll');
+  const selector = ui.view === 'formulas' ? '.formula-card' : '.clause-item';
+  const cards = scroll ? Array.from(scroll.querySelectorAll(selector)) : [];
+  if (!cards.length) return '';
+  const idx = Math.min(cards.length - 1, Math.max(0, Math.round(progress * (cards.length - 1))));
+  const card = cards[idx];
+  if (ui.view === 'formulas') {
+    return card.querySelector('.fc-name')?.textContent?.trim() || '';
+  }
+  const cid = card.dataset.cid;
+  const c = clauseMap.get(cid);
+  return c ? (c.group || c.chapter) : '';
+}
+
+(() => {
+  const rail = document.getElementById('mobileFastRail');
+  const scroll = document.getElementById('listScroll');
+  const tip = document.getElementById('mobileFastTip');
+  const thumb = document.getElementById('mobileFastThumb');
+  if (!rail || !scroll || !tip || !thumb) return;
+
+  let dragging = false;
+  function scrubTo(clientY) {
+    const rect = rail.getBoundingClientRect();
+    const thumbH = thumb.offsetHeight || 40;
+    const usable = Math.max(1, rect.height - thumbH);
+    const y = Math.min(usable, Math.max(0, clientY - rect.top - thumbH / 2));
+    const progress = y / usable;
+    const maxScroll = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
+    scroll.scrollTop = progress * maxScroll;
+    updateMobileFastRail();
+    const label = getMobileFastLabel(progress);
+    if (label) {
+      tip.textContent = label;
+      tip.style.top = (y + thumbH / 2) + 'px';
+    }
+  }
+
+  scroll.addEventListener('scroll', () => {
+    if (!dragging) updateMobileFastRail();
+  }, { passive: true });
+
+  rail.addEventListener('touchstart', e => {
+    if (!isMobileLayout() || e.touches.length !== 1) return;
+    dragging = true;
+    rail.classList.add('dragging');
+    scrubTo(e.touches[0].clientY);
+    e.preventDefault();
+  }, { passive: false });
+
+  rail.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    scrubTo(e.touches[0].clientY);
+    e.preventDefault();
+  }, { passive: false });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    rail.classList.remove('dragging');
+  };
+  rail.addEventListener('touchend', endDrag, { passive: true });
+  rail.addEventListener('touchcancel', endDrag, { passive: true });
+})();
 
 /* Render Pane 3: Right Study Desk */
 function renderDesk() {
@@ -1765,11 +1992,34 @@ document.getElementById('mobileMenuBtn').onclick = () => {
   else openMobileRail();
 };
 
+/* 移动端搜索图标：点击展开搜索框并聚焦 */
+const searchBox = document.querySelector('.search-box');
+const mobileSearchBtn = document.getElementById('mobileSearchBtn');
 const searchInput = document.getElementById('globalSearch');
+
+if (mobileSearchBtn) {
+  mobileSearchBtn.onclick = () => {
+    searchBox.classList.toggle('expanded');
+    if (searchBox.classList.contains('expanded')) {
+      searchInput.focus();
+    } else {
+      searchInput.value = '';
+      runSearch('');
+      document.getElementById('searchPop').classList.remove('open');
+    }
+  };
+}
+
 searchInput.addEventListener('input', e => runSearch(e.target.value));
-searchInput.addEventListener('focus', e => { if (e.target.value.trim()) runSearch(e.target.value); });
+searchInput.addEventListener('focus', e => {
+  if (isMobileLayout() && searchBox) searchBox.classList.add('expanded');
+  if (e.target.value.trim()) runSearch(e.target.value);
+});
 document.addEventListener('click', e => {
-  if (!e.target.closest('.search-box')) document.getElementById('searchPop').classList.remove('open');
+  if (!e.target.closest('.search-box') && !e.target.closest('#mobileSearchBtn')) {
+    document.getElementById('searchPop').classList.remove('open');
+    if (isMobileLayout() && searchBox) searchBox.classList.remove('expanded');
+  }
   if (isMobileLayout() && ui.mobileRailOpen && !e.target.closest('.rail') && !e.target.closest('#mobileMenuBtn')) {
     closeMobileRail(false);
   }
@@ -1799,8 +2049,12 @@ window.addEventListener('popstate', e => {
       const listEl = document.getElementById('listScroll');
       if (listEl) {
         listEl.scrollTop = st.listScrollTop;
+        updateMobileFastRail();
         requestAnimationFrame(() => {
-          if (listEl) listEl.scrollTop = st.listScrollTop;
+          if (listEl) {
+            listEl.scrollTop = st.listScrollTop;
+            updateMobileFastRail();
+          }
         });
       }
     }
@@ -1849,6 +2103,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       searchInput.blur();
       document.getElementById('searchPop').classList.remove('open');
+      if (isMobileLayout() && searchBox) searchBox.classList.remove('expanded');
     }
     return;
   }
@@ -1888,6 +2143,11 @@ function applyInitialHash() {
     }
   }
 }
+
+window.addEventListener('resize', () => {
+  if (ui.view === 'formulas') clampFormulaHerbs();
+  updateMobileFastRail();
+});
 
 fetch('./shanghan-data.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
