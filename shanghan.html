@@ -969,25 +969,30 @@ function renderMarkdown(md) {
       continue;
     }
 
-    // Unordered list
-    if (/^[-*+]\s+/.test(trimmed)) {
+    // Lists: indented continuation lines stay inside their item.
+    const listMarker = /^(\s*)([-*+]|\d+\.)(\s+)(\S.*)$/;
+    const firstItem = line.match(listMarker);
+    if (firstItem) {
+      const ordered = /^\d/.test(firstItem[2]);
+      const readItem = (text) => {
+        const item = text?.match(listMarker);
+        return item && /^\d/.test(item[2]) === ordered ? item : null;
+      };
       const items = [];
-      while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^[-*+]\s+/, ''));
+      let item;
+      while ((item = readItem(lines[i]))) {
+        const indent = item[1].length + item[2].length + item[3].length;
+        const parts = [item[4]];
         i++;
+        while (i < lines.length && lines[i].trim() &&
+               (lines[i].match(/^ */)[0].length >= indent) && !listMarker.test(lines[i])) {
+          parts.push(lines[i].trim());
+          i++;
+        }
+        items.push(`<li>${parts.map(part => formatInline(part)).join('<br />')}</li>`);
       }
-      out += `<ul>${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ul>`;
-      continue;
-    }
-
-    // Ordered list (1. 2. 3.)
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
-        i++;
-      }
-      out += `<ol>${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ol>`;
+      const tag = ordered ? 'ol' : 'ul';
+      out += `<${tag}>${items.join('')}</${tag}>`;
       continue;
     }
 
