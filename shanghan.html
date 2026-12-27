@@ -584,7 +584,7 @@
     }
     .inline-formula:hover { background: var(--jade-soft); border-radius: 3px; }
 
-    /* Sub-notes & Variations */
+    /* Formula cards */
     .sub-card {
       background: var(--bg-elev); border: 1px solid var(--border);
       border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
@@ -1397,7 +1397,7 @@ function renderList(scrollActiveIntoView = false) {
         html += `<div class="stream-group">${esc(grpLabel)}</div>`;
       }
       const linked = c.formulaIds.map(id => formulaMap.get(id)).filter(Boolean);
-      const hasNote = Boolean(c.note || (c.subNotes && c.subNotes.length));
+      const hasNote = Boolean(c.note);
       const chips = [
         ...linked.map(f => `<span class="f-chip" data-quick-f="${f.id}">${esc(f.name)}</span>`),
         ...(hasNote ? ['<span class="note-flag">笔记</span>'] : []),
@@ -1687,7 +1687,7 @@ function renderDesk() {
                 <div class="bf-name">${esc(f.name)}</div>
                 <span class="bf-go">汤方 →</span>
               </div>
-              ${f.ingredients.length ? `<div class="bf-herbs">${f.ingredients.slice(0, 6).map(h => `<span class="bf-herb">${esc(h.name)}<em>${esc(h.dose)}</em></span>`).join('')}</div>` : `<div style="font-size:12px;color:var(--ink-3)">${esc(f.category)} · 查看方解与关联条辨</div>`}
+              ${f.ingredients.length ? `<div class="bf-herbs">${f.ingredients.map(h => `<span class="bf-herb">${esc(h.name)}<em>${esc(h.dose)}</em></span>`).join('')}</div>` : `<div style="font-size:12px;color:var(--ink-3)">${esc(f.category)} · 查看方解与关联条辨</div>`}
             </div>
           `).join('')}
         </div>
@@ -1695,17 +1695,6 @@ function renderDesk() {
 
       <div class="sec-title"><span><i class="sec-bar"></i>学习笔记与辨证解析</span>${c.hasTable ? '<span>含鉴别对比表</span>' : ''}</div>
       <div class="notes-article">${renderMarkdown(c.note)}</div>
-
-      ${c.subNotes && c.subNotes.length ? `
-        <div class="sec-title"><span><i class="sec-bar amber"></i>附条与临床延伸</span><span>${c.subNotes.length} 项</span></div>
-        ${c.subNotes.map(sn => `
-          <div class="sub-card">
-            <h3 class="sub-title">${formatInline(sn.title)}</h3>
-            ${sn.note ? `<div class="notes-article" style="border:0;padding:0;background:transparent;">${renderMarkdown(sn.note)}</div>` : ''}
-            ${sn.children && sn.children.length ? `<div style="margin-top:8px;padding-left:12px;border-left:2px solid var(--border);">${sn.children.map(gc => `<div style="margin-bottom:6px;"><strong>${formatInline(gc.title)}</strong>${gc.note ? renderMarkdown(gc.note) : ''}</div>`).join('')}</div>` : ''}
-          </div>
-        `).join('')}
-      ` : ''}
     `;
 
     bindDeskCommon(c.id, stripMd(c.title), prev && prev.id, next && next.id, 'clause');
